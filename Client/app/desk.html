@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GymPilot Pro • Gym management</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#192720;--muted:#68756f;--edge:#e3e9e5;--dark:#102b25;--green:#127b57;--lime:#c3f66e;--paper:#f5f7f6}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Inter,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}button,select,a{cursor:pointer}button,a{border:0;background:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:600;border-radius:10px;padding:10px 14px;transition:background .15s;white-space:nowrap}
+button:hover,a:hover{background:#ebf1ed}button:disabled{opacity:.53;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #65a590}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,2.4vw,36px);line-height:1.2;letter-spacing:-1.3px}h2{font-size:19px;letter-spacing:-.55px}h3{font-size:16px;letter-spacing:-.2px}
+small,.sub{color:var(--muted);font-size:13px;font-weight:400;display:block}.sub{font-size:14px;margin-top:5px}
+.flex,.between,.group,.head,.bar,.btns{display:flex;align-items:center;gap:12px}.between,.head,.bar{justify-content:space-between}.btns{flex-wrap:wrap;gap:9px}.stack{display:grid;gap:16px;min-width:0}.grid{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}
+aside{width:226px;position:fixed;inset:0 auto 0 0;background:var(--dark);display:flex;flex-direction:column;padding:27px 16px 18px;color:white;z-index:5;overflow:auto}
+.logo{font-size:25px;letter-spacing:-1px;font-weight:750;display:flex;gap:10px;align-items:center;padding:0 10px 34px}.logo svg{width:35px;fill:var(--lime)}
+aside button{color:#c6d4cf;width:100%;justify-content:flex-start;padding:13px 15px;font-size:15px;font-weight:500;gap:14px;margin-bottom:5px}aside button:hover{background:#ffffff10}aside button.active{background:var(--lime);color:#142c23;font-weight:650}aside .label{color:#94aaa1;text-transform:uppercase;letter-spacing:1.6px;font-size:12px;font-weight:600;margin:9px 14px 13px}
+.grow{flex:1}.club{border-top:1px solid #ffffff25;margin-top:14px;padding:20px 6px 4px;border-radius:0;gap:10px}.club span:nth-child(2){overflow:hidden;text-overflow:ellipsis}.club small{color:#b2c5be;text-align:left}.club:hover{background:none;color:white}
+.shell{margin-left:226px}.bar{background:white;border-bottom:1px solid var(--edge);min-height:75px;padding:12px 3.2%}.search{color:var(--muted);font-weight:400;justify-content:flex-start;width:min(390px,44%);background:var(--paper);border:1px solid #ebefec}.search kbd{margin-left:auto;font:13px inherit;background:white;border:1px solid var(--edge);padding:1px 6px;border-radius:5px}
+.profile{padding-left:20px;border-left:1px solid var(--edge);font-size:14px}.avatar,.tile{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:13px;font-weight:650;flex:none}
+.tile{border-radius:11px;width:39px;height:39px}.mint{color:#08734c;background:#dcf7e8}.sky{color:#3266c5;background:#e6efff}.lilac{color:#7950ca;background:#f0e9ff}.orange{color:#b65d13;background:#fff0da}.rose{color:#b04056;background:#fee7ec}.neutral{color:#586760;background:#eff2f1}.lime{color:#213c28;background:var(--lime)}
+.icon{padding:9px;position:relative}.dot{position:absolute;right:8px;top:7px;width:9px;height:9px;border-radius:50%;border:2px solid white;background:#fb774d}.mobile{display:none}
+main{max-width:1570px;padding:30px 3.2% 45px;margin:auto}.head{margin-bottom:25px;flex-wrap:wrap}.solid{background:var(--dark);color:white;border:1px solid transparent}.solid:hover{background:#245043}.outline{border:1px solid #d9e1db;background:white}.text{color:var(--green);padding:6px 9px}.sm{padding:7px 11px;font-size:14px}.danger{color:#aa2d43}
+.panel{border:1px solid var(--edge);border-radius:17px;background:white;box-shadow:0 2px 3px #19302503;min-width:0}.pad{padding:22px 23px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.stat{padding:19px 19px 17px;position:relative;overflow:hidden;text-align:left;display:block;white-space:normal}.stat:hover,.row:hover{background:#fafff7}.stat .flex{font-size:14px;font-weight:550;color:#4f5e56;gap:10px}.value{font-size:clamp(26px,2.2vw,36px);font-weight:670;letter-spacing:-1.25px;margin:11px 0 3px;line-height:1.25}.spark{position:absolute;width:34%;height:44px;right:16px;bottom:19px}.stat small{font-size:13px;max-width:68%}
+.middle{grid-template-columns:minmax(0,1.76fr) minmax(310px,1fr);margin:20px 0}.amount{font-size:29px;letter-spacing:-1px;font-weight:650;margin:10px 0 0}.chart{position:relative;margin-top:18px;height:198px;padding:0 10px 25px 49px}.graph{position:relative;width:100%;height:100%}.graph>svg{width:100%;height:100%;overflow:visible;display:block}.ytick,.xtick{font-size:12px;color:#76847c;position:absolute;white-space:nowrap}.ytick{right:calc(100% + 10px);transform:translateY(-50%)}.xtick{top:calc(100% + 10px);transform:translateX(-50%)}.xtick:last-child{transform:translateX(-85%)}.tip{background:var(--dark);color:white;font-size:13px;position:absolute;padding:7px 11px;border-radius:8px;bottom:85%;pointer-events:none;z-index:1}
+.row{display:flex;text-align:left;gap:12px;width:100%;justify-content:flex-start;border-radius:0;padding:15px 0;white-space:normal}.row+.row{border-top:1px solid #edf0ee}.row:last-child{padding-bottom:3px}.row .i:last-child:not(:only-child){color:#87948e;width:17px}.row small{margin-top:3px}.count{font-size:18px}.rows{margin-top:8px}.rows .row{min-height:66px}
+.tableHead{padding:19px 23px;flex-wrap:wrap}.scroll{overflow:auto;border-radius:0 0 17px 17px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:14px}th,td{border-top:1px solid #edf1ee;padding:13px 22px}td:first-child{font-weight:600}th{background:#f8faf9;font-size:13px;color:var(--muted);font-weight:500;padding-block:11px}.member{padding:0;text-align:left;white-space:normal;justify-content:flex-start}.member:hover{background:none;color:var(--green)}.member .avatar{width:34px;height:34px;font-size:12px}.badge{border-radius:7px;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;font-size:13px;font-weight:550;white-space:nowrap}.badge .i{width:15px;height:15px}
+input,select,textarea{padding:10px 12px;border-radius:9px;border:1px solid #d9e3de;background:white;width:100%;font-size:15px;outline-color:#339b72}select{appearance:none;padding-right:33px;background:white url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%2355645c' stroke-width='1.6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6L8 10L12 6'/%3E%3C/svg%3E") no-repeat right 11px center}select.auto{width:auto;font-size:14px;padding-block:8px;max-width:100%}label{display:grid;gap:7px;font-size:14px;font-weight:550;min-width:0}input[type=checkbox]{width:17px;height:17px;accent-color:var(--green)}.filter{display:flex;flex-wrap:wrap;gap:10px;padding:19px}.filter input{flex:1;min-width:160px}
+dialog{margin:auto;width:min(520px,94vw);border:0;border-radius:18px;padding:0;color:inherit;max-height:91dvh;box-shadow:0 24px 100px #06110c38}dialog::backdrop,#shade{background:#0d241c73;backdrop-filter:blur(3px)}.modalhead{padding:17px 21px;border-bottom:1px solid var(--edge)}.modal{padding:22px;overflow-wrap:anywhere}.modal .grid{gap:16px}.notice{padding:14px;border-radius:11px;font-size:14px;line-height:1.6}.empty{text-align:center;padding:32px 18px;color:var(--muted);font-weight:400;white-space:normal}.end{justify-content:flex-end;margin-top:5px}.list{max-height:45vh;overflow:auto}.line{height:1px;background:var(--edge)}#toast{position:fixed;z-index:12;bottom:22px;left:50%;transform:translateX(-50%);background:#173f34;color:white;padding:13px 19px;border-radius:12px;width:max-content;max-width:94vw;box-shadow:0 5px 20px #0001}#toast:empty{display:none}#shade{position:fixed;inset:0;z-index:4}.hint{font-size:14px;color:var(--muted);line-height:1.55}.money{font-weight:650}.wrap{overflow-wrap:anywhere}.history{max-height:240px;overflow:auto}.receipt{display:none}
+@media(min-width:1550px){aside{width:245px}.shell{margin-left:245px}.chart{height:235px}.rows .row{min-height:77px}}
+@media(max-width:1200px){aside{width:202px;padding-inline:12px}.shell{margin-left:202px}.stats{gap:11px}.stat{padding:15px 13px}.stat .flex{gap:7px}.stat .tile{width:33px;height:33px}.spark{width:29%;right:10px;bottom:15px}.pad{padding:18px}.middle{gap:14px;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr)}th,td{padding-inline:16px}}
+@media(max-width:1040px){aside{transform:translateX(-105%);width:235px}aside.open{transform:none}.shell{margin:0}.mobile{display:inline-flex}.search{margin-right:auto}.bar{gap:6px}}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}.middle{grid-template-columns:1fr}.spark{width:34%}.profile>div,.search kbd,.hideSmall{display:none}.profile{padding-left:10px}.bar .group{gap:5px}.bar{min-height:62px;padding:10px 14px}.head{margin-bottom:19px}main{padding:22px 16px}.stat{padding:16px}.pad{padding:18px}.formGrid{grid-template-columns:1fr}}
+@media(max-width:540px){.search{width:auto;flex:1;padding:9px;font-size:0;gap:5px}.search:after{content:'Search';font-size:14px}.bar .badge{font-size:12px;padding:5px 7px}.stat .flex{font-size:13px}.stat{padding:12px}.stat .tile{width:28px;height:28px}.stat .i{width:17px}.stat small{font-size:12px;max-width:none}.stat .value{font-size:23px;margin:12px 0 3px}.spark{display:none}.head .btns{width:100%}.head .btns button{flex:auto;padding-inline:9px}.middle{margin:14px 0}.pad{padding:16px}.chart{height:182px;padding-left:44px}.panel{border-radius:14px}h2{font-size:17px}.grid:not(.stats){gap:14px}.modal{padding:16px}.modal .grid{gap:12px}.modal .grid label{grid-column:1/-1}.tableHead{padding:15px}.filter{padding:13px}select.auto{font-size:13px}.xtick,.ytick{font-size:12px}.profile .avatar{width:32px;height:32px}.row{gap:9px}.row .btns{gap:4px}.stack{gap:13px}.btns .sm{padding:7px}.profile{padding-left:6px}}
+@media(max-height:810px){aside{padding-block:17px 10px;scrollbar-width:thin}.logo{padding-bottom:14px}aside button{padding-block:10px;margin-bottom:3px}aside .label{margin-block:6px 9px}aside .label[style]{margin-top:14px!important}.club{padding-top:10px;margin-top:7px}aside .grow{min-height:9px!important}}
+@media(max-height:650px){aside{padding-block:10px 6px}.logo{padding-bottom:8px;font-size:22px}aside button{padding-block:7px}.club{padding-top:6px;margin-top:3px}aside .label{margin-block:4px}aside .label[style]{margin-top:6px!important}.bar{min-height:62px;padding-block:8px}main{padding-block:19px}.head{margin-bottom:15px}.stat{padding-block:13px}.middle{margin:15px 0}.modalhead{padding-block:9px}.modal{padding-block:14px}.modal .stack{gap:12px}}
+.stats .stat:nth-child(2) .spark{width:22%;right:6%}.stat .value{overflow-wrap:anywhere}.stat:nth-child(2) .value{font-size:clamp(24px,2.05vw,34px)}
+@media(max-width:1150px) and (min-width:801px){.stats .stat:nth-child(2) .spark{display:none}}
+@media print{body{background:white}body>*:not(.receipt),dialog[open]{display:none!important}.receipt{display:grid;padding:40px}dialog::backdrop{display:none}}
+
+.wideDialog{width:min(620px,94vw)}.automation{display:grid;gap:5px;border:1px solid var(--edge);border-radius:13px;padding:12px 15px}.automation small{font-size:14px}.automation details{margin-top:4px}.automation summary{cursor:pointer;font-size:14px;color:var(--green);font-weight:550}.automation details[open] summary,.automation details input{margin-bottom:9px}.notice input[type=checkbox],.automation input[type=checkbox]{flex:none}
+@media(max-width:500px){.btns button{white-space:normal}.modal .btns{flex-wrap:wrap}.notice{padding:11px}}
+
+.filePath{font-family:Consolas,monospace;font-size:13px;background:#f1f5f3;border-radius:8px;padding:10px;overflow-wrap:anywhere;color:#41564c}
+.costBoxes{grid-template-columns:repeat(3,minmax(0,1fr))}.costBoxes .value{overflow-wrap:anywhere}
+@media(max-width:740px){.costBoxes{grid-template-columns:1fr}.costBoxes .panel{display:flex;align-items:center;justify-content:space-between;gap:10px}.costBoxes .value{font-size:22px;margin:0}}
+@media(max-height:730px){aside button{padding-block:7px;margin-bottom:2px}aside .label{margin-block:5px}aside .label[style]{margin-top:6px!important}.logo{padding-bottom:8px}aside{padding-block:10px}.club{margin-top:5px;padding-top:6px}}
+</style></head>
+<body><aside></aside><div id="shade" hidden></div><section class="shell"><header class="bar"></header><main></main></section><dialog></dialog><div role="status" id="toast"></div><div class="receipt stack"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), D=$('dialog'), main=$('main'), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={
+ Expenses:'M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6M9 12h6M9 16h3',
+Overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+Members:'M15 21v-2a6 5 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4a4 4 0 0 1 0 7 M18 15q4 1 4 6',
+Attendance:'M9 4H5q-2 0-2 2v14h17V6q0-2-2-2h-3 M8 3h7v4H8z M8 13l3 3 5-5',
+Payments:'M4 5h16q2 0 2 2v11q0 2-2 2H4q-2 0-2-2V7q0-2 2-2 M2 10h20 M6 15h4',
+Leads:'M15 21a6 6 0 0 0-12 0 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M19 8v6 M16 11h6',
+'Follow-ups':'M13 2 4 14h7l-1 8 10-13h-8z',
+Settings:'M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10 M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M11 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6',bell:'M4 17h16l-2-5V9a6 6 0 1 0-12 0v3z M10 21h4',plus:'M5 12h14 M12 5v14',close:'M5 5l14 14M19 5 5 19',next:'M9 5l7 7-7 7',menu:'M3 6h18M3 12h18M3 18h18',check:'M4 12l5 5L20 6',enter:'M14 4h6v16h-6 M3 12h12 M10 7l5 5-5 5',rupee:'M6 4h13M6 8h13M12 4c6 1 5 9-1 9H6l8 8',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2',calendar:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M9 15l2 2 4-4',chat:'M4 16a9 9 0 1 1 4 4l-5 1z M8 9q2 5 7 6',lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3',gym:'M3 7v10M6 5v14M18 5v14M21 7v10M6 12h12M1 12h2M21 12h2',download:'M12 3v12M7 10l5 5 5-5M4 16v5h16v-5',more:'M5 9l7 7 7-7'
+};
+const ic=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>', b=(label,action,cls='outline',ico='')=>'<button type="button" class="'+cls+'" data-a="'+esc(action)+'">'+(ico?ic(ico):'')+label+'</button>', icon=(k,a,title)=>'<button type="button" class="icon" aria-label="'+title+'" data-a="'+a+'">'+ic(k)+'</button>';
+
+
+const pages=['Overview','Members','Attendance','Payments','Leads','Follow-ups','Settings','Expenses'], colors=['mint','lilac','sky','orange','rose'], modes=['UPI','Cash','Card','Bank transfer'];
+const pad=n=>String(n).padStart(2,'0'), iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),now=()=>new Date(Date.now()+19800000).toISOString().slice(0,10), date=s=>new Date(s+'T12:00:00'),shift=(s,n)=>{let d=date(s);d.setDate(d.getDate()+n);return iso(d)},fmt=(s,year=true)=>date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',...(year?{year:'numeric'}:{})}),money=n=>'₹'+Number(n).toLocaleString('en-IN'),time=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),sum=(a,k='amount')=>a.reduce((n,v)=>n+v[k],0),id=()=>crypto.randomUUID();
+let today=now(),page=pages[0],range=7,filter='All',q='',live=false,db,key,salt,revision,dayTimeout,timer,busy=false,stale=false;
+const DEMO='gympilot.demo3',LIVE='gympilot.club3',read=k=>k===LIVE?info?.exists:localStorage.getItem(k);
+function initial(){return {version:1,gym:'Iron House Fitness',owner:'Aarav Mehta',plans:[{name:'Monthly',months:1,fee:1500},{name:'Quarterly',months:3,fee:3900},{name:'Half yearly',months:6,fee:7000},{name:'Annual',months:12,fee:12000}],members:[],leads:[],expenses:[],payments:[],visits:[],done:{},ahead:7,inactive:14,seq:0,language:'Hinglish'}}
+function demo(){
+let d=initial(),first='Isha Rohan Neha Aryan Diya Dev Raj Priya Aarav Pooja Karan Meera Sahil Yash Riya Arjun Krisha Dhruv Ravi Aditi Veer Mansi Kabir Ananya Mihir Devansh Nidhi Kunal Jiya Om Tanvi Aakash Parth Zoya Ankit Sneha'.split(' '),last='Shah Patel Desai Sharma Khan Joshi Verma Mehta Solanki Singh'.split(' ');
+for(let i=0;i<148;i++){
+let p=d.plans[[1,0,2,0,1,3,0,1,0][i%9]],end=shift(today,i<6?-1-i:i<18?(i-6)%8:9+(i*13)%(p.months*30-9)),start=shift(end,1-p.months*30),due=(i>=20&&i<28)?500:0;
+let m={id:'m'+i,name:first[i%36]+' '+last[(i+Math.floor(i/36))%10],phone:'00000'+String(10100+i),plan:p.name,joined:shift(start,-(i%4)*30),end,due,sample:true};
+d.members.push(m);d.payments.push({id:'p'+i,mid:m.id,date:start,amount:p.fee-due,mode:modes[i%3],plan:m.plan,end,no:0});
+}
+for(let n=29;n>=0;n--){
+let day=shift(today,-n),total=n?26+(n*13)%33:38;
+for(let j=0;j<total;j++){
+let i=6+(j+n*7)%131,m=d.members[i];if(m.joined>day)m.joined=day;
+let t=date(day);t.setHours(6);t.setMinutes(10+Math.floor(j* (n?820/total:Math.max(0,(new Date().getHours()*60+new Date().getMinutes()-380)/total))));
+if(!n)t=new Date(Date.now()-Math.min(180000*(total-j),Math.max(0,Date.now()-new Date(today+'T00:00:00').getTime())*(total-j)/total));
+d.visits.unshift({mid:m.id,day,t:t.getTime()});
+}}
+d.payments.sort((a,b)=>a.date.localeCompare(b.date)).forEach(p=>p.no=++d.seq);d.payments.reverse();
+d.expenses=['Rent','Electricity','Marketing','Supplies'].map((category,i)=>({category,id:'cost'+i,amount:[27000,3500,1800,900][i],date:today.slice(0,8)+pad(Math.min(i*2+1,Number(today.slice(-2)))),note:['Gym premises','Utility bill','Trial campaign','Cleaning supplies'][i],mode:modes[i]}));
+d.leads=['Nisha Arora','Aman Jain','Ishaan Pandya','Vivek Shah','Fatima Khan','Rajvi Thakkar','Ayaan Malik','Simran Kaur'].map((name,i)=>({id:'l'+i,name,phone:'000001000'+i,source:['Instagram','Walk-in','Referral'][i%3],stage:i%2?'Trial':'New',next:shift(today,i-4),sample:true}));return d}
+const uid=i=>db.members.find(m=>m.id===i),find=i=>uid(i)||db.leads.find(m=>m.id===i),isFrozen=m=>!!(m.frozenUntil&&m.frozenUntil>=today),hasTerm=m=>!m.archived&&m.end>=today,active=m=>!m.archived&&!isFrozen(m)&&m.end>=today,visited=i=>db.visits.some(v=>v.mid===i&&v.day===today),dueSoon=m=>hasTerm(m)&&m.end<=shift(today,db.ahead),lastVisit=m=>{let best='';for(let v of db.visits)if(v.mid===m.id&&v.day>best)best=v.day;return best||m.joined},paidSum=a=>a.reduce((n,v)=>n+(v.voided?0:v.amount),0);
+const enc=new TextEncoder(),b64=a=>{let s='';for(let i=0;i<a.length;i+=16384)s+=String.fromCharCode(...a.subarray(i,i+16384));return btoa(s)},bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0)),rand=n=>crypto.getRandomValues(new Uint8Array(n));
+async function derive(p,s){let k=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(s),iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(data,k,s){let iv=rand(12),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(data)));return JSON.stringify({format:'GymPilot-1',salt:s,iv:b64(iv),data:b64(new Uint8Array(cipher))})}
+async function openClub(raw,p){let x=JSON.parse(raw);if(x.format!=='GymPilot-1')throw Error();let k=await derive(p,x.salt),out=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(x.iv)},k,bytes(x.data))));if(out.version!==1||!Array.isArray(out.members)||!out.plans.length||![...out.members,...out.leads,...out.payments].every(a=>/^[a-z0-9-]+$/i.test(a.id)))throw Error();return [out,k,x.salt]}
+function say(t){clearTimeout(timer);let el=$('#toast');(D.open?D:document.body).append(el);el.textContent=t;timer=setTimeout(()=>el.textContent='',3500)}
+function modal(title,html,submit){D.classList.remove("wideDialog");if(D.contains($('#toast')))document.body.append($('#toast'));D.innerHTML=`<div class="between modalhead"><h2>${esc(title)}</h2>${icon('close','close','Close')}</div><div class="modal stack">${html}</div>`;let f=D.querySelector('form');if(f&&submit)f.onsubmit=e=>{e.preventDefault();if(!busy)submit(Object.fromEntries(new FormData(f)),f)};if(!D.open)D.showModal();D.scrollTop=0;D.querySelector('[autofocus]')?.focus()}
+function closeModal(){if(D.contains($('#toast')))document.body.append($('#toast'));D.close();D.innerHTML=''}
+function boot(){filesStatus=null;waStatus=null;reception=false;costPeriod=costQuery='';live=false;wa=null;session='';rev=0;key=salt=undefined;stale=false;revision=read(DEMO);db=revision?JSON.parse(revision):demo();go('Overview')}
+async function change(fn,msg,after){
+if(busy)return;busy=true;let next=structuredClone(db),slot=live?LIVE:DEMO;
+try{fn(next);let raw=live?await seal(next,key,salt):JSON.stringify(next);
+if(live){
+ let r=await api('save',{raw,snapshot:snapshot(next)});rev=r.rev;filesStatus=r.files;if(r.waStatus)waStatus=r.waStatus;
+}else{
+ if(read(slot)!==revision)return say('Another tab changed the demo. Reload.');
+ localStorage.setItem(slot,raw)
+}
+revision=raw;db=next}
+catch(e){say(e.message||'Could not save records');return}finally{busy=false}
+closeModal();draw();if(after)after();if(msg)say(msg)}
+function go(p,f='All'){page=p;filter=f;q='';closeModal();menu(false);draw();window.scrollTo(0,0)}
+function menu(on){$('aside').classList.toggle('open',on);$('#shade').hidden=!on}
+$('#shade').onclick=()=>menu(false);
+const initials=s=>esc(s.trim().split(/\s+/).slice(0,2).map(t=>t[0]).join('').toUpperCase()),tile=(i,c)=>`<span class="tile ${c}">${ic(i)}</span>`,badge=(t,c='neutral')=>`<span class="badge ${c}">${esc(t)}</span>`,avatar=m=>`<span class="avatar ${colors[m.name.charCodeAt(0)%5]}">${initials(m.name)}</span>`;
+const types=['Renewals','Dues','Trials','Inactive'], taskMeta=()=>[['Membership renewals','Expired or ending in '+db.ahead+' days','calendar','orange'],['Pending payments','Unpaid balances','rupee','rose'],['Lead follow-ups','Trials & enquiries due','Leads','sky'],['Inactive members','No visit for '+db.inactive+'+ days','clock','lilac']];
+function tasks(all=false){let arr=[];function add(m,i,detail){let k=types[i]+m.id;if(all||db.done[k]!==today)arr.push({m,i,k,detail,done:db.done[k]===today})}
+for(let m of db.members){if(m.archived)continue;if(!hasTerm(m)||dueSoon(m))add(m,0,(hasTerm(m)?'Expires ':'Expired ')+fmt(m.end));if(m.due)add(m,1,money(m.due)+' due');if(active(m)&&lastVisit(m)<=shift(today,-db.inactive))add(m,3,'Last activity '+fmt(lastVisit(m)))}
+for(let l of db.leads)if(l.next<=today&&!['Closed','Joined'].includes(l.stage))add(l,2,l.stage+' · '+fmt(l.next));return arr.sort((a,b)=>a.i-b.i)}
+
+let filesStatus=null,waStatus=null,reception=false,costPeriod='',costQuery='';
+const fileDate=t=>t?new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST':'Waiting';
+function stateReadout(){
+ let s=filesStatus;
+ if(!s||!live)return '';
+ const row=(title,when,error)=>`<div class="between"><div><h3>${title}</h3><small>Last saved · ${fileDate(when)}</small></div>${badge(error?'Pending':'Saved',error?'orange':'mint')}</div>`+(error?notice(esc(error)+' Retrying automatically.','orange'):'');
+ return `<div class="panel pad stack"><h2>Excel & daily backup</h2>${row('Excel report',s.excelTime,s.excelError)}<div class="filePath">${esc(s.excel)}</div>${row('Encrypted backup',s.backupTime,s.backupError)}<div class="filePath">${esc(s.backups)}</div>
+ <p class="hint">Excel is an unencrypted report. Edit in GymPilot, then reopen the file in Excel to see updates. Only the JSON backup can restore your gym.</p>
+ <div class="btns">${b('Download Excel','xlsx','solid sm','download')}${b('Sync now','sync','outline sm')}</div></div>`
+}
+function statusWarning(){
+ if(!live)return '';
+ let out='';
+ if(waStatus&&!reception&&(waStatus.blocked||waStatus.autoPaused)){
+  out+=`<div class="notice rose" style="margin-bottom:12px"><b>WhatsApp automation ${waStatus.blocked?'stopped':'paused'}.</b> ${esc(waStatus.pausedReason||'Check storage and provider settings before re-enabling.')} ${b('Open WhatsApp','wa','text')}</div>`;
+ }
+ if(filesStatus&&!reception){
+  const t=filesStatus.excelError||filesStatus.backupError;
+  if(t)out+=`<div class="notice orange" style="margin-bottom:16px">Records saved in SQLite. ${esc(t)} ${b('Retry','sync','text')}</div>`;
+ }
+ return out;
+}
+function renderStatus(){
+ if($('#filePanel'))$('#filePanel').innerHTML=stateReadout();
+ if($('#saveWarning'))$('#saveWarning').innerHTML=statusWarning()
+}
+async function localAction(a){
+ if(!live)return say('Set up a live gym to use Excel and backups.');
+ try{
+  const current=session,r=await api(a==='xlsx'?'excel':a);
+  if(current!==session||!live)return;
+  if(a==='xlsx')return download(bytes(r.content),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','GymPilot-'+today+'.xlsx');
+  if(r.waStatus)waStatus=r.waStatus;
+  filesStatus=r;renderStatus();
+  if(a==='sync')say((r.excelError||r.backupError)?'Pending. Check Settings for details.':'Excel and backup saved')
+ }catch(e){if(a!=='files')say(e.message)}
+}
+const categories=['Rent','Salaries','Electricity','Equipment','Repairs','Marketing','Supplies','Other'];
+function expenseForm(x){
+ const period=costPeriod||today.slice(0,7);
+ const defaultDay=period===today.slice(0,7)?today:period+'-01';
+ modal(x?'Edit expense':'Add expense',form(
+ field('Paid on','date',x?.date||defaultDay,'date','min="2000-01-01" max="'+today+'"')+
+ sel('Category','category',categories,x?.category)+
+ '<div class="grid">'+num('Amount paid (₹)','amount',x?.amount??'',1)+sel('Payment method','mode',modes,x?.mode)+'</div>'+
+ field('Description','note',x?.note,'text','pattern=".*\\S.*" placeholder="e.g. December electricity bill"')+
+ notice('Record payments already made. Expenses reduce cash profit in the report for that month.'),'Save expense'),v=>{
+ const item={...v,note:v.note.trim(),amount:+v.amount,id:x?.id||id()};
+ costPeriod=v.date.slice(0,7);costQuery='';
+ change(d=>{d.expenses??=[];if(x)d.expenses=d.expenses.map(e=>e.id===x.id?item:e);else d.expenses.unshift(item)},'Expense saved')
+ })
+}
+function expensesPage(){
+ const period=costPeriod||today.slice(0,7),isCurrent=x=>x.date.startsWith(period);
+ const expenses=(db.expenses||[]).filter(isCurrent),paid=paidSum(db.payments.filter(isCurrent)),out=sum(expenses);
+ const box=(title,n,ico,c)=>`<div class="panel pad"><div class="flex">${tile(ico,c)}<span class="hint">${title}</span></div><div class="value">${money(n)}</div></div>`;
+ return `<div class="stack"><div class="between btns"><label class="flex">Month<input type="month" id="costMonth" min="2000-01" max="${today.slice(0,7)}" value="${period}"></label>${b('This month','current','text')}</div>
+ <div class="grid costBoxes">${box('Fees received',paid,'rupee','mint')}${box('Expenses',out,'Expenses','orange')}${box('Cash profit',paid-out,'Payments',paid>=out?'sky':'rose')}</div>
+ <section class="panel"><div class="tableHead between"><h2>Expense history</h2><input style="max-width:300px" aria-label="Search expenses" type="search" id="costSearch" placeholder="Search description or category" value="${esc(costQuery)}"></div><div id="expensesTable"></div></section>
+ <p class="hint">Cash profit is the fees received minus the expenses you entered. Pending balances are excluded.</p></div>`;
+}
+function bindExpenses(){
+ const input=$('#costMonth');
+ input.onchange=()=>{if(input.value&&input.validity.valid){costPeriod=input.value;costQuery='';draw()}};
+ function list(){
+  const result=(db.expenses||[]).filter(x=>x.date.startsWith(costPeriod||today.slice(0,7))&&(x.note+' '+x.category).toLowerCase().includes(costQuery.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date));
+  $('#expensesTable').innerHTML=table(['Date','Category','Description','Method','Amount','Actions'],result.map(e=>[fmt(e.date),esc(e.category),esc(e.note),esc(e.mode),money(e.amount),b('Edit','expense:'+e.id,'text')+b('Remove','removeCost:'+e.id,'danger sm')]),'No expenses for this selection.')
+ }
+ $('#costSearch').oninput=e=>{costQuery=e.target.value;list()};list()
+}
+
+
+function draw(){
+if(reception&&['Expenses','Settings'].includes(page))page='Overview';
+let n=tasks().length,waAlert=live&&!reception&&waStatus&&(waStatus.blocked||waStatus.autoPaused);
+$('aside').innerHTML=`<div class="logo"><svg viewBox="0 0 40 36"><path d="M1 21 13 2h10L6 30zM10 34 29 2h10L20 34zM26 34l10-17 4 9-5 8z"/></svg>GymPilot</div><div class="label">Workspace</div>${pages.slice(0,4).map(nav).join('')}${reception?'':nav("Expenses")}<div class="label" style="margin-top:25px">Growth</div>${pages.slice(4,6).map(nav).join('')}<div class="grow" style="min-height:34px"></div>${reception?b('Owner unlock','ownerUnlock','','lock'):(b('WhatsApp'+(waAlert?' •':''),'wa','','chat')+nav('Settings')+(live?b('Reception mode','reception','','Members')+b('Lock workspace','lock','','lock'):b(read(LIVE)?'Unlock my gym':'Set up my gym','setup','','gym')))}<button class="club" data-a="${reception?'ownerUnlock':'go:Settings'}">${tile('gym','lime')}<span>${esc(db.gym)}<small>${reception?'Reception desk mode':live?'Local workspace':'Demo workspace'}</small></span></button>`;
+function nav(p){return b(p,'go:'+p,p===page?'active':'',p)}
+$('.bar').innerHTML=`<div class="mobile">${icon('menu','menu','Open menu')}</div>${b('Search members...<kbd>/</kbd>','search','search','search')}<div class="group">${reception?b('Reception mode','ownerUnlock','badge sky'):live?icon('lock','lock','Lock workspace'):b('Demo mode','setup','badge orange')}<button class="icon" data-a="go:Follow-ups" aria-label="${n} follow-ups">${ic('bell')}${n?'<span class="dot"></span>':''}</button><div class="profile flex"><span class="avatar mint">${initials(reception?'Desk':db.owner)}</span><div><b>${esc(reception?'Reception Desk':db.owner)}</b><small>${reception?'Limited view':'Gym owner'}</small></div></div></div>`;
+let a=b('Add member','add','solid','plus'),c=b('Check in','checkin',page==='Overview'?'outline':'solid','enter'),exp=reception?'':b('Export CSV','csv','outline','download');
+let subtitle=[date(today).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),db.members.filter(m=>!m.archived).length+' members · '+db.members.filter(active).length+' active',db.visits.filter(v=>v.day===today).length+' check-ins today',reception?'Collect dues and print receipts':'Collections, receipts and outstanding balances','Track enquiries and convert trials into memberships',n+' open tasks · Updated from your records', 'Gym details, plans and data','Track spending and monthly cash profit'][pages.indexOf(page)];
+let controls=[c+a,exp+a,exp+c,exp+b('Record payment','collect','solid','plus'),b('Add lead','lead','solid','plus'),reception?'':b('Automation rules','rules','outline','Settings'),live?b('Lock workspace','lock','solid','lock'):b(read(LIVE)?'Unlock my gym':'Set up my gym','setup','solid','gym'),(live?b('Download Excel','xlsx','outline','download'):'')+b('Add expense','expense','solid','plus')][pages.indexOf(page)];
+main.innerHTML=`<div id="saveWarning">${statusWarning()}</div><div class="head"><div><h1>${page}</h1><div class="sub">${subtitle}</div></div><div class="btns">${controls}</div></div>${page==='Overview'?overview():page==='Settings'?settings():page==='Expenses'?expensesPage():listing()}`;
+if(page==='Overview')chart();else if(page==='Expenses')bindExpenses();else if(page!=='Settings')bindList();else bindSettings()}
+const opts=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+function spark(a,c,j){
+let mn=Math.min(...a),mx=Math.max(...a),pts=a.map((v,i)=>[i*100/(a.length-1),36-(v-mn)*30/(mx-mn||1)]),path='M'+pts[0]+pts.slice(1).map(([x,y],i)=>` C${x-5} ${pts[i][1]} ${x-5} ${y} ${x} ${y}`).join('');
+return `<svg class="spark" aria-hidden="true" viewBox="0 0 102 46" preserveAspectRatio="none"><defs><linearGradient id="g${j}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".23"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${path}V46H0Z" fill="url(#g${j})"/><path d="${path}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function overview(){
+let days=Array.from({length:10},(_,i)=>shift(today,i-9)),ms=db.members.filter(m=>!m.archived),pays=db.payments.filter(p=>!p.voided&&p.date.slice(0,7)===today.slice(0,7)),todo=tasks(),vs=db.visits;
+let stats=[['Members','mint','Active members',ms.filter(active).length,ms.length+' total members','Members:Active','#16a578',days.map(d=>ms.filter(m=>m.joined<=d&&m.end>=d).length)],
+reception?['rupee','sky','Pending dues',ms.filter(m=>m.due>0).length,'Members with balance','Payments:Dues','#4688ed',days.map(()=>ms.filter(m=>m.due>0).length)]:['rupee','sky','Fees collected',money(sum(pays)),'This month','Payments:This month','#4688ed',days.map(d=>paidSum(db.payments.filter(p=>p.date===d)))],
+['enter','lilac','Check-ins',vs.filter(v=>v.day===today).length,'Today','Attendance:Today','#9462ea',days.map(d=>vs.filter(v=>v.day===d).length)],
+['calendar','orange','Expiring soon',ms.filter(dueSoon).length,'Within '+db.ahead+' days','Members:Expiring','#ec923e',days.map(d=>ms.filter(m=>m.end>=d&&m.end<=shift(d,db.ahead)).length)]];
+return `<div class="grid stats">${stats.map(([i,c,l,v,t,p,s,a],j)=>b(`<div class="flex">${tile(i,c)}${l}</div><div class="value">${v}</div><small>${t}</small>${String(v).length<=9?spark(a,s,j):''}`,'go:'+p,'panel stat')).join('')}</div>
+<div class="grid middle">${reception?`<section class="panel pad stack"><h2>Reception desk</h2><p class="hint">Revenue, expenses, backups and WhatsApp API settings are hidden in Reception mode. Unlock as owner to view reports or change plans.</p><div class="btns">${b('Check in member','checkin','solid','enter')}${b('Add member','add','outline','plus')}${b('Collect dues','go:Payments:Dues','outline','rupee')}</div></section>`:`<section class="panel pad"><div class="between"><h2>Revenue</h2><select id="period" class="auto" aria-label="Revenue period">${[7,14,30].map(x=>`<option value="${x}" ${x===range?'selected':''}>Last ${x} days</option>`).join('')}</select></div><div id="plot"></div></section>`}
+<section class="panel pad"><div class="between"><h2>Follow-ups</h2>${b('View all','go:Follow-ups','text')}</div><div class="rows">${taskMeta().map(([l,t,i,c],j)=>b(`${tile(i,c)}<span class="grow">${l}<small>${t}</small></span><b class="count">${todo.filter(x=>x.i===j).length}</b>${ic('next')}`,'go:Follow-ups:'+types[j],'row')).join('')}</div></section></div>
+<section class="panel"><div class="between tableHead"><h2>Recent check-ins</h2>${b('View all','go:Attendance','text')}</div>${visitTable(vs.slice(0,5))}</section>`}
+function chart(){
+if(reception)return;
+let dates=Array.from({length:range},(_,i)=>shift(today,i-range+1)),values=dates.map(d=>paidSum(db.payments.filter(p=>p.date===d))),top=Math.ceil(Math.max(1000,...values)/4000)*4000,total=values.reduce((a,b)=>a+b,0),prev=paidSum(db.payments.filter(p=>p.date>=shift(today,1-2*range)&&p.date<dates[0])),pct=prev?Math.round((total-prev)/prev*100):0;
+let pts=values.map((v,i)=>[i*600/(range-1),175-v*175/top]),path='M'+pts[0]+pts.slice(1).map(([x,y],i)=>` C${(x+pts[i][0])/2} ${pts[i][1]} ${(x+pts[i][0])/2} ${y} ${x} ${y}`).join('');
+$('#plot').innerHTML=`<div class="flex" style="margin-top:10px;flex-wrap:wrap;gap:8px"><div class="amount" style="margin:0">${money(total)}</div>${prev?badge((pct>0?'+':'')+pct+'%',pct>=0?'mint':'rose')+'<small>vs prior '+range+' days</small>':''}</div>
+<div class="chart"><div class="graph"><svg viewBox="0 0 600 175" preserveAspectRatio="none" role="img" aria-label="${dates.map((d,i)=>fmt(d,false)+' '+money(values[i])).join(', ')}"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#35c983" stop-opacity=".29"/><stop offset="1" stop-color="#35c983" stop-opacity=".015"/></linearGradient></defs>${[0,1,2,3,4].map(i=>`<path d="M0 ${i*43.75}h600" stroke="#dce5df" stroke-dasharray="4 4"/>`).join('')}<path d="${path} V175H0Z" fill="url(#area)"/><path d="${path}" stroke="#109864" stroke-width="3" vector-effect="non-scaling-stroke" fill="none"/>${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${range===7?4.8:2.5}" fill="#109864" stroke="white" stroke-width="2"/>`).join('')}</svg>
+${[0,1,2,3,4].map(i=>`<span class="ytick" style="top:${i*25}%">₹${i===4?'0':(4-i)*top/4000+'k'}</span>`).join('')}
+${dates.map((d,i)=>i===range-1||i%(range===7?(innerWidth<530?2:1):range===14?3:6)===0?`<span class="xtick" style="left:${100*i/(range-1)}%">${fmt(d,false)}</span>`:'').join('')}</div></div>`;
+let el=$('.graph');el.onpointermove=e=>{let i=Math.max(0,Math.min(range-1,Math.round((e.clientX-el.getBoundingClientRect().left)/el.clientWidth*(range-1))));$('.tip')?.remove();el.insertAdjacentHTML('beforeend',`<div class="tip" style="left:${Math.max(0,Math.min(el.clientWidth-140,pts[i][0]*el.clientWidth/600-60))}px">${fmt(dates[i],false)} · ${money(values[i])}</div>`)};el.onpointerleave=()=>$('.tip')?.remove();$('#period').onchange=e=>{range=+e.target.value;chart()}}
+
+
+const member=m=>b(avatar(m)+'<span>'+esc(m.name)+'<small>'+esc(m.phone)+'</small></span>',(m.end?'profile:':'lead:')+m.id,'member'),status=m=>m.archived?badge('Archived','neutral'):isFrozen(m)?badge('Frozen','sky'):active(m)?badge('Active','mint'):badge('Expired','rose'),table=(heads,rows,empty='No matching records')=>`<div class="scroll"><table><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')||`<tr><td colspan="${heads.length}" class="empty">${empty}</td></tr>`}</tbody></table></div>`;
+function visitTable(rows){return table(['Member','Plan','Date','Check-in time','Membership',''],rows.map(v=>{let m=uid(v.mid);return [member(m),esc(m.plan),v.day===today?'Today':fmt(v.day),time(v.t),status(m),v.day===today?b('Undo','unvisit:'+v.mid,'text'):'']}),'No check-ins yet')}
+function listing(){
+let filters={Members:['All','Active','Expired','Expiring','Dues','Frozen','Archived'],Payments:reception?['Dues','Today']:['All','Today','This month','Dues',...modes],Attendance:['All','Today','Last 7 days'],Leads:['All','New','Trial','Interested','Joined','Closed'],'Follow-ups':['All',...types,'Done today']}[page];
+if(reception&&page==='Payments'&&!filters.includes(filter))filter='Dues';
+return `<section class="panel"><div class="filter"><input id="query" type="search" aria-label="Search records" placeholder="Search name or phone" value="${esc(q)}"><select class="auto" aria-label="Filter records" id="filter">${opts(filters,filter)}</select></div><div id="data"></div></section>`}
+function match(m,s){return (m.name+' '+m.phone).toLowerCase().includes(s.toLowerCase().trim())}
+function records(){
+let all=filter==='All';
+if(page==='Members')return db.members.filter(m=>match(m,q)&&(filter==='Archived'?!!m.archived:!m.archived&&(all||({Active:active(m),Expired:!hasTerm(m),Expiring:dueSoon(m),Dues:m.due>0,Frozen:isFrozen(m)})[filter])));
+if(page==='Payments'&&filter==='Dues')return db.members.filter(m=>!m.archived&&match(m,q)&&m.due>0);
+if(page==='Payments')return db.payments.filter(p=>match(uid(p.mid),q)&&(all||p.mode===filter||filter==='Today'&&p.date===today||filter==='This month'&&p.date.slice(0,7)===today.slice(0,7)));
+if(page==='Attendance')return db.visits.filter(v=>match(uid(v.mid),q)&&(all||v.day===today||filter==='Last 7 days'&&v.day>=shift(today,-6)));
+if(page==='Leads')return db.leads.filter(m=>match(m,q)&&(all||m.stage===filter));
+return tasks(true).filter(t=>match(t.m,q)&&(filter==='Done today'?t.done:!t.done&&(all||types[t.i]===filter)))}
+function bindList(){
+function update(){let r=records(),out='';
+if(page==='Members'||page==='Payments'&&filter==='Dues')out=(filter==='Dues'?`<div class="tableHead">Outstanding <b>${money(sum(r,'due'))}</b></div>`:'')+table(['Member','Plan','Expires','Balance','Status','Action'],r.map(m=>[member(m),esc(m.plan),fmt(m.end),m.due?badge(money(m.due),'orange'):'Paid',status(m),m.archived?b('View','profile:'+m.id,'outline sm'):m.due?b('Collect','pay:'+m.id,'outline sm'):b('Renew','renew:'+m.id,'outline sm')]));
+else if(page==='Attendance')out=visitTable(r);
+else if(page==='Payments')out=(reception?'':`<div class="tableHead">${r.filter(p=>!p.voided).length} payments · <b>${money(paidSum(r))}</b></div>`)+table(['Member','Receipt','Date','Method','Amount',''],r.map(p=>[member(uid(p.mid)),'#'+p.no,fmt(p.date),esc(p.mode),p.voided?badge('Voided · '+money(p.amount),'rose'):money(p.amount),b('Receipt','receipt:'+p.id,'outline sm')]));
+else if(page==='Leads')out=table(['Enquiry','Source','Next call','Stage','Action'],r.map(l=>[member(l),esc(l.source),['Joined','Closed'].includes(l.stage)?'—':fmt(l.next),badge(l.stage,l.stage==='Joined'?'mint':'sky'),l.stage==='Joined'?b('View member','profile:'+l.mid,'text'):b('Convert','convert:'+l.id,'outline sm')+b('Edit','lead:'+l.id,'text')]));
+else out=table(['Contact','Reason','Details','Actions'],r.map(t=>[member(t.m),badge(types[t.i],taskMeta()[t.i][3]),t.detail,(t.done?'':b('Message','msg:'+t.k,'outline sm','chat')+' ')+b(t.done?'Undo':'Done','done:'+t.k,'text')]),'All caught up for this view');
+$('#data').innerHTML=out}
+$('#query').oninput=e=>{q=e.target.value;update()};$('#filter').onchange=e=>{filter=e.target.value;update()};update()}
+function download(data,type,name){let url=URL.createObjectURL(new Blob([data],{type})),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function csv(){let a=records(),rows=page==='Members'||filter==='Dues'?[['Member','Phone','Plan','Joined','Expires','Due INR','Status'],...a.map(m=>[m.name,m.phone,m.plan,m.joined,m.end,m.due,m.archived?'Archived':isFrozen(m)?'Frozen':active(m)?'Active':'Expired'])]:page==='Payments'?[['Receipt','Date','Member','Phone','Plan','Method','Amount INR','Due after INR','Status'],...a.map(p=>[p.no,p.date,uid(p.mid).name,uid(p.mid).phone,p.plan,p.mode,p.voided?0:p.amount,p.balance??'',p.voided?'Voided ('+p.amount+')':'Paid'])]:[['Date','Time','Member','Phone'],...a.map(v=>[v.day,time(v.t),uid(v.mid).name,uid(v.mid).phone])];
+download('\ufeff'+rows.map(r=>r.map(x=>'"'+(/^\s*[=+\-@]/.test(x)?"'":'')+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv','GymPilot-'+page+'-'+filter+'-'+today+'.csv')}
+const field=(l,n,v='',type='text',attrs='')=>`<label>${l}<input name="${n}" value="${esc(v)}" type="${type}" required maxlength="60" ${attrs}></label>`,sel=(l,n,a,v)=>`<label>${l}<select name="${n}">${opts(a,v)}</select></label>`,form=(html,label)=>`<form class="stack">${html}<div class="btns end">${b('Cancel','close','outline')}<button class="solid">${label}</button></div></form>`,notice=(t,c='neutral')=>`<div class="notice ${c}">${t}</div>`,num=(l,n,v,lo=1,hi=9999999)=>field(l,n,v,'number',`min="${lo}" max="${hi}" step="1"`),person=m=>field('Full name','name',m?.name,'text','autofocus pattern=".*\\S.*"')+field('Mobile number (+91)','phone',m?.phone,'tel','inputmode="numeric" pattern="'+(m?.sample?'[0-9]{10}':'[6-9][0-9]{9}')+'" placeholder="10 digits"'),method=()=>sel('Payment method','mode',modes);
+function picker(type){
+modal(({search:'Search members',checkin:'Member check-in',collect:'Collect balance'})[type],'<input type="search" autofocus id="pick" placeholder="Search by name or mobile" aria-label="Find member"><div class="list"></div>');
+function update(){let ms=db.members.filter(m=>match(m,$('#pick').value)&&(type==='search'||!m.archived)&&(type!=='collect'||m.due)).slice(0,30);
+$('.list').innerHTML=ms.map(m=>`<div class="between row">${member(m)}${type==='collect'?b(money(m.due),'pay:'+m.id,'solid sm'):type==='search'?status(m):isFrozen(m)?badge('Frozen','sky'):!hasTerm(m)?b('Renew','renew:'+m.id,'outline sm'):visited(m.id)?badge('Checked in','mint'):b('Check in','visit:'+m.id,'solid sm')}</div>`).join('')||'<div class="empty">'+(type==='collect'?'No outstanding balances':'No members found')+'</div>'}
+$('#pick').oninput=update;update()}
+function profile(m){let history=db.payments.filter(p=>p.mid===m.id);
+modal('Member details',`<div class="flex">${avatar(m)}<div class="grow"><h2>${esc(m.name)}</h2><small>+91 ${esc(m.phone)}</small></div>${status(m)}</div>
+${isFrozen(m)?notice('Membership frozen through '+fmt(m.frozenUntil)+(m.freezeReason?' · '+esc(m.freezeReason):'')+'. Check-ins and inactive reminders are paused.','sky'):''}
+${m.archived?notice('This member is archived. Restore to resume check-ins, dues and reminders.','neutral'):''}
+<div class="grid">${[['Plan',esc(m.plan)],['Valid through',fmt(m.end)],['Joined',fmt(m.joined)],['Balance',money(m.due)],['Last visit',db.visits.some(v=>v.mid===m.id)?fmt(lastVisit(m)):'No visits'],['Total visits',db.visits.filter(v=>v.mid===m.id).length]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+'</b></div>').join('')}</div>
+<div class="btns">${active(m)?visited(m.id)?badge('Checked in today','mint')+b('Undo check-in','unvisit:'+m.id,'text'):b('Check in','visit:'+m.id,'solid','enter'):''}${!m.archived&&m.due?b('Collect','pay:'+m.id,'solid'):''}${!m.archived?b('Renew','renew:'+m.id):''}${!m.archived&&hasTerm(m)?(isFrozen(m)?b('Unfreeze','unfreeze:'+m.id,'outline'):b('Freeze','freeze:'+m.id,'outline')):''}${b('Edit','edit:'+m.id)}${b(m.archived?'Restore':'Archive',(m.archived?'unarchive:':'archive:')+m.id,m.archived?'outline':'danger sm')}</div><div class="line"></div><h3>Payment history</h3><div class="history">${history.map(p=>b(`<span class="grow">${fmt(p.date)}<small>${esc(p.plan)} · ${esc(p.mode)}${p.voided?' · VOIDED':''}</small></span>${p.voided?badge('Voided','rose'):money(p.amount)} ${ic('next')}`,'receipt:'+p.id,'row')).join('')||'<small>No payments yet</small>'}</div>`)}
+function freezeMember(m){
+ modal('Freeze membership',form(notice(esc(m.name)+' · Current expiry '+fmt(m.end)+'. Freezing pauses check-ins and extends expiry by the same number of days.','sky')+num('Freeze days','days',15,1,365)+field('Reason (optional)','reason','','text','placeholder="e.g. Travel or injury" novalidate'), 'Freeze membership'),v=>{
+  let days=Number(v.days),newEnd=shift(m.end,days),until=shift(today,days-1);
+  change(d=>{let x=d.members.find(y=>y.id===m.id);x.end=newEnd;x.frozenUntil=until;x.freezeReason=(v.reason||'').trim();x.freezeDays=days;x.freezeStart=today;if(x.terms?.length)x.terms[x.terms.length-1].end=newEnd},'Membership frozen for '+days+' days',()=>profile(uid(m.id)))
+ });
+ D.querySelector('[name=reason]').required=false;
+}
+function unfreezeMember(m){
+ if(!confirm('Unfreeze '+m.name+' today? Unused freeze days will be subtracted from the expiry date.'))return;
+ change(d=>{
+  let x=d.members.find(y=>y.id===m.id);
+  let unused=x.frozenUntil&&x.frozenUntil>=today?Math.round((Date.parse(x.frozenUntil+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000)+1:0;
+  if(unused>0){x.end=shift(x.end,-unused);if(x.terms?.length)x.terms[x.terms.length-1].end=x.end}
+  delete x.frozenUntil;delete x.freezeReason;delete x.freezeDays;delete x.freezeStart;
+ },'Membership unfrozen',()=>profile(uid(m.id)))
+}
+function voidPayment(p){
+ modal('Void payment',form(notice('Receipt #'+String(p.no).padStart(5,'0')+' · '+money(p.amount)+'. This keeps an audit record, excludes the amount from revenue & Excel totals, and adds it back to the member balance.','orange')+field('Reason for voiding','reason','','text','autofocus pattern=".*\\S.*" placeholder="e.g. Entered wrong amount / duplicate entry"'),'Void payment'),v=>{
+  change(d=>{
+   let pay=d.payments.find(x=>x.id===p.id),m=d.members.find(x=>x.id===p.mid);
+   if(!pay||pay.voided)return;
+   pay.voided=true;pay.voidReason=v.reason.trim();pay.voidAt=Date.now();
+   if(m){if(!m.due||!m.dueFrom)m.dueFrom=today;m.due+=pay.amount}
+  },'Payment voided',()=>receipt(p.id))
+ })
+}
+function addPay(d,m,amount,mode,plan){if(!amount)return;let p={at:Date.now(),no:++d.seq,id:id(),mid:m.id,amount,mode,plan,date:today,end:m.end,balance:m.due};d.payments.unshift(p);return p.id}
+function enroll(m,lead){
+let start=m&&hasTerm(m)?shift(m.end,1):today,maxStart=shift(today,365);
+modal(m?'Renew membership':lead?'Convert to member':'Add member',form((!live?notice('Demo only. Use sample contact details.','orange'):'')+(m?notice(esc(m.name)+' · Recommended start '+fmt(start))+field('Start date','start',start,'date','max="'+maxStart+'" min="2000-01-01"'):person(lead)+consent(lead)+field('Start date','start',today,'date','max="'+maxStart+'" min="2000-01-01"'))+sel('Membership plan','plan',db.plans.filter(p=>!p.archived).map(p=>p.name),m?.plan)+`<div class="grid">${num('Fee (₹)','fee',0,0)}${num('Paid now (₹)','paid',0,0)}</div>`+method()+'<div id="calc"></div>',m?'Renew membership':'Save member'),v=>{
+if(!m&&lead&&lead.phone!==v.phone&&v.opt&&!confirm('Did the new number agree to the selected messages?'))return; if(!m&&db.leads.some(x=>x.phone===v.phone&&x.stage!=='Joined'&&x.id!==lead?.id))return say('This enquiry exists. Convert it from Leads.');
+if(!m&&db.members.some(x=>x.phone===v.phone))return say('This number is already registered.');
+if(+v.paid>+v.fee)return say('Payment exceeds fee.');
+let termStart=v.start||start;
+let end=validThrough(termStart,db.plans.find(p=>p.name===v.plan)),pid,mid=m?.id||id();
+change(d=>{let x=m?d.members.find(y=>y.id===mid):{id:mid,name:v.name.trim(),phone:v.phone,joined:termStart,due:0,created:Date.now(),...preferences(v,lead),sample:!!lead?.sample};if(!m)d.members.unshift(x);
+x.terms??=m?[{plan:m.plan,end:m.end}]:[];
+x.terms.push({start:termStart,end,plan:v.plan,fee:Number(v.fee),paid:Number(v.paid)});
+x.plan=v.plan;x.end=end;delete x.frozenUntil;delete x.freezeReason;delete x.freezeDays;delete x.freezeStart;if(+v.fee>+v.paid){if(!x.due||!x.dueFrom)x.dueFrom=today;x.due+=+v.fee-v.paid}if(lead)Object.assign(d.leads.find(y=>y.id===lead.id),{stage:'Joined',mid});pid=addPay(d,x,+v.paid,v.mode,x.plan)},m?'Membership renewed':'Member saved',()=>pid?receipt(pid):profile(uid(mid)))});
+let f=D.querySelector('form'),e=f.elements;
+function calc(reset){let p=db.plans.find(p=>p.name===e.plan.value);if(reset)e.paid.value=e.fee.value=p.fee;e.paid.max=e.fee.value;let end=validThrough(e.start?.value||start,p);
+$('#calc').innerHTML=notice(`${term(p)} · Valid through <b>${fmt(end)}</b><br>Total balance after payment <b>${money((m?.due||0)+Number(e.fee.value)-Number(e.paid.value))}</b>`,'mint')}
+f.oninput=ev=>calc(ev.target===e.plan);calc(true)}
+function collect(m){if(!m.due)return;modal('Collect balance',form(notice(esc(m.name)+' · Due '+money(m.due),'orange')+num('Amount received (₹)','amount',m.due,1,m.due)+method(),'Save payment'),v=>{let pid;change(d=>{let x=d.members.find(y=>y.id===m.id);x.due-=+v.amount;if(!x.due)delete x.dueFrom;pid=addPay(d,x,+v.amount,v.mode,'Balance payment')},'Payment saved',()=>receipt(pid))})}
+function receipt(i){let p=db.payments.find(x=>x.id===i),m=uid(p.mid);
+let meta=[db.address,db.phone?'Ph: '+db.phone:'',db.gstin?'GSTIN: '+db.gstin:''].filter(Boolean).map(esc).join(' · ');
+let html=`<div class="between"><div><h2>${esc(db.gym)}</h2>${meta?'<small>'+meta+'</small>':''}</div>${badge(p.voided?'VOIDED':live?'Paid':'Demo receipt',p.voided?'rose':'mint')}</div><small>Receipt #${String(p.no).padStart(5,'0')} · ${fmt(p.date)}</small><div class="line"></div><h3>${esc(m.name)}</h3><div class="between"><span>${esc(p.plan)} · ${esc(p.mode)}</span><h2>${money(p.amount)}</h2></div>${p.voided?notice('Voided: '+esc(p.voidReason||'Marked void'),'rose'):''}<div>Membership valid through ${fmt(p.end)}${p.balance!=null?'<br>Balance at payment '+money(p.balance):''}${!p.voided&&db.upi&&p.balance>0?'<br>Pay balance via UPI: <b>'+esc(db.upi)+'</b>':''}</div><small>Payment acknowledgement only</small>`;
+modal('Payment receipt',html+`<div class="btns end">${!reception&&!p.voided?b('Void payment','voidPay:'+p.id,'danger sm'):''}${b('Member details','profile:'+m.id)}${p.voided?'':b('Print / Save PDF','print','solid')}</div>`);$('.receipt').innerHTML=html}
+function contact(m,isLead){
+if(isLead&&m?.stage==='Joined')return profile(uid(m.mid));
+modal(isLead?(m?'Edit lead':'Add lead'):'Edit member',form(person(m)+consent(m)+(isLead?sel('Lead source','source',['Walk-in','Instagram','Facebook','Google','Referral','Other'],m?.source)+sel('Stage','stage',['New','Trial','Interested','Closed'],m?.stage)+field('Follow-up date','next',m?.next||today,'date'):''),'Save changes')+(isLead&&m?'<div class="btns" style="margin-top:8px">'+b('Delete lead','delLead:'+m.id,'danger sm')+'</div>':''),v=>{
+if([...db.members,...db.leads.filter(x=>x.stage!=='Joined')].some(x=>x.phone===v.phone&&x.id!==m?.id))return say('This number is already in use.');
+if(m&&m.phone!==v.phone&&v.opt&&!confirm('Has the new number agreed to the selected messages?'))return;
+Object.assign(v,preferences(v,m));
+if(!v.opt)v.promos=false;
+v.name=v.name.trim();change(d=>{if(m)Object.assign(d[isLead?'leads':'members'].find(x=>x.id===m.id),v);else d.leads.unshift({id:id(),...v})},'Contact saved')})}
+
+
+function message(t){
+let {m,i}=t,hi=db.language==='Hinglish',reason=(hi?[
+' Aapki membership '+fmt(m.end||today)+' ko '+(active(m)?'expire hogi':'expire ho gayi thi')+'. Kya aap renew karna chahenge?',
+' Aapki gym fees ka '+money(m.due)+' balance pending hai. Agar payment ho gaya hai toh please bata dein.',
+' Aap gym visit ke liye kis din free hain? Hum aapka trial slot confirm kar sakte hain.',
+' Kaafi din se aap gym nahi aaye. Aapko routine restart karne mein help chahiye?'
+]:[' Your membership '+(active(m)?'expires on ':'expired on ')+fmt(m.end||today)+'. Would you like to renew?',
+' You have an outstanding balance of '+money(m.due)+'. Please let us know if you have already paid.',
+' When would you like to come in for a trial session?',
+' We missed you at the gym. Would you like help getting back into your routine?'])[i];
+let body='Hi '+m.name.split(' ')[0]+', '+(hi?db.gym+' se message hai.':'this is '+db.gym+'.')+reason;
+let allowed=live&&m.opt&&(![2,3].includes(i)||m.promos)&&!m.sample&&/^[6-9]\d{9}$/.test(m.phone);
+modal('Review reminder',`<h3>${esc(m.name)} · ${esc(m.phone)}</h3><textarea rows="5" id="draft" aria-label="Message">${esc(body)}</textarea>${notice(allowed?'Only contact members who agreed to receive messages. Review and press Send inside WhatsApp.':live?'Permission required. Edit the contact to record their consent.':'Demo preview only. No messages are sent.')}<div class="btns">${(allowed||!live?b('Copy','copy'):'')}${allowed?'<a class="solid" target="_blank" rel="noopener noreferrer" id="wa">Open WhatsApp</a>':''}${b('Done today','done:'+t.k,'text')}</div>`);
+if(allowed){let update=()=>$('#wa').href='https://wa.me/91'+m.phone+'?text='+encodeURIComponent($('#draft').value);$('#draft').oninput=update;update()}}
+function rules(){modal('Automation rules',form(num('Flag renewals this many days ahead','ahead',db.ahead,1,60)+num('Flag members inactive for this many days','inactive',db.inactive,1,180)+sel('Manual message language','language',['Hinglish','English'],db.language)+notice('The list refreshes when you open the app, after changes and at the start of each day. Unpaid balances and due leads appear automatically. Done hides a task for today. Configure automatic sending separately in WhatsApp.'),'Save rules'),v=>change(d=>Object.assign(d,{ahead:+v.ahead,inactive:+v.inactive,language:v.language}),'Rules updated'))}
+function settings(){return `<div class="grid formGrid"><div class="stack" style="align-content:start">${live?'<div id="filePanel">'+stateReadout()+'</div>':''}<form id="details" class="panel pad stack"><h2>Gym profile</h2>${field('Gym name','gym',db.gym,'text','pattern=".*\\S.*"')}${field('Owner name','owner',db.owner,'text','pattern=".*\\S.*"')}<label>Gym address (optional, on receipt)<input name="address" value="${esc(db.address||'')}" maxlength="120" placeholder="e.g. CG Road, Ahmedabad"></label><div class="grid"><label>Business phone (optional)<input name="phone" value="${esc(db.phone||'')}" maxlength="20" placeholder="e.g. 98765 43210"></label><label>GSTIN (optional)<input name="gstin" value="${esc(db.gstin||'')}" maxlength="20" placeholder="24ABCDE1234F1Z5"></label></div><label>UPI ID for dues receipts (optional)<input name="upi" value="${esc(db.upi||'')}" maxlength="60" placeholder="gymname@okaxis"></label><button class="solid">Save profile</button></form><div class="panel pad stack"><h2>Automations</h2>${b("WhatsApp setup","wa","solid","chat")}<p class="hint">Renewals within ${db.ahead} days · Inactive after ${db.inactive} days · ${db.language} reminders</p>${b('Edit rules','rules')}</div></div>
+<div class="stack" style="align-content:start"><div class="panel pad"><div class="between"><h2>Membership plans</h2>${b('Add plan','plan','text','plus')}</div>${db.plans.map((p,i)=>b(`<span class="grow wrap">${esc(p.name)}<small>${term(p)}${p.archived?' · Hidden':''}</small></span>${money(p.fee)}${ic('next')}`,'plan:'+i,'row')).join('')}</div>
+<div class="panel pad stack"><h2>${live?'Backup & storage':'Demo workspace'}</h2>${live?notice('Automatic backups stay on this computer. Copy a backup to a second protected device regularly. Provider credentials and message logs are excluded.','orange')+b('Download backup','backup','solid','download')+b('Change password','chgPass','outline','lock')+b('Restore backup','restore'):notice('Use sample data for demonstrations. Set up your gym to start with empty records and a password. This demo is separate and unprotected.','orange')+b(read(LIVE)?'Unlock my gym':'Set up my gym','setup','solid')+(!read(LIVE)?b('Restore backup','restore'):'')+b('Reset demo data','reset','danger')}<p class="hint">One gym per server. Keep the server running for automatic WhatsApp. Keep a single tab open while editing. The app locks after 15 minutes of inactivity.</p></div></div></div>`}
+function bindSettings(){$('#details').onsubmit=e=>{e.preventDefault();let v=new FormData(e.target);change(d=>{d.gym=v.get('gym').trim();d.owner=v.get('owner').trim();d.address=v.get('address').trim();d.phone=v.get('phone').trim();d.gstin=v.get('gstin').trim();d.upi=v.get('upi').trim()},'Gym profile saved')}}
+
+let info,session='',rev=0,wa=null;
+async function api(name,body={}){
+ const response=await fetch('/api/'+name,{method:'POST',headers:{'Content-Type':'application/json','X-Session':session},body:JSON.stringify({...body,rev})}).catch(()=>{throw Error('GymPilot server is offline. Restart it and reload.')});
+ const r=await response.json();if(!response.ok)throw Error(r.error);return r;
+}
+function snapshot(data){
+ const eligible=m=>m.opt===true&&!m.sample&&!m.archived&&/^[6-9]\d{9}$/.test(m.phone);
+ const base=m=>({id:m.id,name:m.name,phone:m.phone,opt:true,promos:!!m.promos});
+ const visits=new Map(),payments=new Map();
+ for(let v of data.visits)if(!visits.has(v.mid)||v.day>visits.get(v.mid))visits.set(v.mid,v.day);
+ for(let p of data.payments)if(!p.voided&&p.at>Date.now()-3*86400000){
+  if(!payments.has(p.mid))payments.set(p.mid,[]);
+  payments.get(p.mid).push({id:p.id,no:p.no,at:p.at,amount:p.amount})
+ }
+ return {gym:data.gym,ahead:data.ahead,inactive:data.inactive,done:data.done,
+ members:data.members.filter(eligible).map(m=>({...base(m),end:m.end,plan:m.plan,due:m.due,dueFrom:m.dueFrom||m.joined,created:m.created,frozenUntil:m.frozenUntil||'',last:visits.get(m.id)||m.joined,receipts:payments.get(m.id)||[]})),
+ leads:data.leads.filter(l=>eligible(l)&&!['Joined','Closed'].includes(l.stage)).map(l=>({...base(l),next:l.next,stage:l.stage}))}
+}
+function term(p){return p.months?p.months+(p.months===1?' month':' months'):p.days+(p.days===1?' day':' days')}
+function validThrough(start,p){
+ if(!p.months)return shift(start,p.days-1);
+ const d=date(start),num=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+p.months);
+ const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ d.setDate(Math.min(last,num-1)||1);
+ return num===1?shift(iso(d),-1):iso(d);
+}
+function plan(i){
+ let p=db.plans[i],unit=p&&!p.months?'Days':'Months';
+ modal(p?'Edit plan':'Add plan',form(field('Plan name','name',p?.name,'text','pattern=".*\\S.*" autofocus')+
+ '<div class="grid">'+num('Duration','duration',p?.months||p?.days||1,1,3650)+sel('Unit','unit',['Months','Days'],unit)+'</div>'+
+ num('Fee (₹)','fee',p?.fee??1500,0)+'<div id="example"></div>'+
+ (p?'<label class="flex"><input type="checkbox" name="archived" '+(p.archived?'checked':'')+'>Hide from future sign-ups and renewals</label>':'')+
+ '<p class="hint">Existing members keep their current fees and expiry. Calendar plans end the day before the next term, or on the last day of a shorter month.</p>','Save plan'),v=>{
+  let months=v.unit==='Months',duration=Number(v.duration),index=i==null?db.plans.length:Number(i);
+  if(months&&duration>120)return say('Maximum duration is 120 months.');
+  if(db.plans.some((x,j)=>x.name.toLowerCase()===v.name.trim().toLowerCase()&&j!==index))return say('Choose a different plan name.');
+  if(v.archived&&!db.plans.some((x,j)=>!x.archived&&j!==index))return say('Keep at least one active plan.');
+  change(d=>{d.plans[index]={name:v.name.trim(),...(months?{months:duration}:{days:duration}),fee:+v.fee,archived:!!v.archived}},'Plan saved');
+ });
+ let f=D.querySelector('form'),e=f.elements;
+ f.oninput=()=>{let isMonth=e.unit.value==='Months',v=Number(e.duration.value);e.duration.max=isMonth?120:3650;
+ $('#example').innerHTML=e.duration.validity.valid?notice('A membership starting today ends on <b>'+fmt(validThrough(today,isMonth?{months:v}:{days:v}))+'</b>.','mint'):''};f.oninput()
+}
+function consent(m){return live?`<div class="stack notice neutral"><b>WhatsApp permissions</b><label class="flex"><input type="checkbox" name="opt" ${m?.opt?'checked':''}>Agreed to membership and payment updates</label><label class="flex"><input type="checkbox" name="promos" ${m?.promos?'checked':''}>Also agreed to trial and return visits</label><small>Record actual permission. Clear both if they opt out. Reconfirm after a number change.</small></div>`:''}
+function preferences(v,m){
+ const opt=!!v.opt,promos=opt&&!!v.promos;
+ return {opt,promos,optAt:opt&&m?.opt&&m.phone===v.phone?m.optAt:opt?Date.now():null}
+}
+function showWhatsApp(){
+ if(!live){
+  modal('WhatsApp automation',notice('Demo mode never sends messages. Set up your gym to connect your own business account.','mint')+
+  '<div class="stack">'+Object.values(info.rules).map(([name,body])=>'<div><b>'+esc(name)+'</b><small>'+esc(body)+'</small></div>').join('')+'</div>'+b(info.exists?'Unlock my gym':'Set up my gym','setup','solid'));return;
+ }
+ openWa();
+}
+async function openWa(){
+ try{
+  const token=session,p=await api('panel');
+  if(!live||token!==session)return;
+  if(p.rev!==rev)return say('Records changed. Reload and unlock the gym.');
+  wa=p;renderWa();
+ }catch(e){say(e.message)}
+}
+function renderWa(){
+ const {config:c,hasKey,recent,rules,counts}=wa;
+ const entries=Object.entries(rules);
+ const defaults={welcome:'New sign-up',receipt:'After each payment',balance:'Day after dues, then weekly',renewal:'Once per expiry within '+db.ahead+' days',trial:'Once on or after the follow-up date',inactive:'After '+db.inactive+' days without a visit'};
+ modal('WhatsApp automation',`
+ ${wa.blocked?notice('Storage error stopped sending. Restart GymPilot after checking disk space and permissions.','rose'):''}${wa.pausedReason&&!c.enabled?notice('Auto-paused: '+esc(wa.pausedReason),'orange'):''}${wa.retryAfter>Date.now()?notice('Connection unavailable. Pending sends will retry automatically.','orange'):''}<div class="between">${badge(c.enabled?'Sending enabled':hasKey?'Paused':'Not connected',c.enabled?'mint':'orange')}${c.enabled?b('Pause all','pause','outline sm'):''}${b('Refresh','wa','text')}</div>
+ ${notice('Connect the gym’s own business account. Use approved text templates matching the names and numbered fields below. Interakt needs one API key. Meta also needs a Phone Number ID.','neutral')}
+ <form id="waForm" class="stack">
+ ${sel('Provider','provider',['Interakt','Meta'],c.provider)}
+ <label><span id="keyTitle">API key</span><input type="password" autocomplete="off" name="key" maxlength="4096" placeholder="${hasKey?'Saved · leave empty to keep':'Paste key here'}"></label>
+ <label id="senderField">Phone Number ID<input name="sender" value="${esc(c.sender)}" pattern="[0-9]{5,25}" inputmode="numeric"></label>
+ <div class="grid"><label>Template language<input name="language" value="${esc(c.language)}" required maxlength="6" placeholder="en"></label><label>Reminder time · IST<select name="hour">${Array.from({length:12},(_,i)=>'<option value="'+(8+i)+'" '+(c.hour===8+i?'selected':'')+'>'+pad(8+i)+':00</option>').join('')}</select></label></div>
+ <div class="line"></div>
+ <h3>Automated messages</h3>
+ ${entries.map(([n,[label,body]])=>`<div class="automation"><label class="flex"><input type="checkbox" name="on_${n}" ${c.types[n].on?'checked':''}>${label}</label><small>${defaults[n]}</small><details><summary>Template &amp; sample text</summary><label>Approved template name<input name="name_${n}" value="${esc(c.types[n].name)}" required pattern="[a-z0-9_]+"></label><small>${esc(body)}</small></details></div>`).join('')}
+ ${notice('Only opted-in contacts are eligible. Check opt-outs in your inbox before enabling. Welcome and receipt messages run immediately or catch up within 72 hours. Other reminders run from the selected hour until 8 PM IST while the server is on. Provider charges may apply.','orange')}
+ <div class="btns"><button class="outline" type="submit" value="off">Save paused</button><button class="solid" type="submit" value="on">Save &amp; enable</button></div></form>
+ ${hasKey?`<div class="line"></div><h3>Test saved settings</h3><small>Uses the last saved template and sample data. You can test while paused.</small>${b('Test on my number','test','outline','chat')}<h3>Queue & activity</h3><div>${entries.map(([n,[title]])=>'<div class="between hint"><span>'+title+'</span><b>'+counts[n]+'</b></div>').join('')}</div>${recent.length?recent.map(r=>`<div><div class="between"><b>${r.test?'Test · ':''}${rules[r.type][0]}</b>${badge(r.status,r.status==='Accepted'?'mint':'orange')}</div><small>•••• ${esc(r.last)} · ${esc(new Date(r.at).toLocaleString('en-IN'))}</small>${r.reason?'<small>'+esc(r.reason)+'</small>':''}${r.status==='Rejected'&&!r.test&&c.enabled?b('Retry if still due','retry:'+r.id,'text'):''}</div>`).join(''):'<small>No messages attempted.</small>'}<small>Accepted means the provider received the request. Check delivery and opt-outs in your provider inbox. A rejected or unconfirmed automatic request pauses the schedule.</small>${b('Disconnect & remove key','disconnect','danger')}`:''}
+ `);
+ D.classList.add('wideDialog');
+ const f=$('#waForm'),e=f.elements;
+ e.provider.onchange=()=>{
+  let meta=e.provider.value==='Meta';
+  $('#senderField').style.display=meta?'grid':'none';e.sender.disabled=!meta;e.sender.required=meta;
+  $('#keyTitle').textContent=meta?'Meta access token':'Interakt API key';
+  e.key.required=!hasKey||e.provider.value!==c.provider;
+  e.key.placeholder=e.key.required?'Paste key here':'Saved · leave empty to keep';
+  e.key.value='';
+ };e.provider.onchange();
+ f.onsubmit=async event=>{
+  event.preventDefault();if(busy)return;
+  const v=Object.fromEntries(new FormData(f)),types=Object.fromEntries(entries.map(([n])=>[n,{on:!!v['on_'+n],name:v['name_'+n]}]));
+  const enabled=event.submitter?.value==='on';
+  if(enabled&&!confirm('Enable automatic WhatsApp messages for opted-in contacts, including existing due reminders? Check your provider, approved templates and fees first.'))return;
+  await updateWa('config',{config:{provider:v.provider,key:v.key,sender:v.sender||'',language:v.language,hour:+v.hour,types,enabled}},enabled?'Automation enabled':'Saved. Sending paused.');
+ };
+}
+async function updateWa(route,data,text){
+ if(busy)return;busy=true;
+ try{wa=await api(route,data);rev=wa.rev;waStatus={enabled:!!wa.config.enabled,hasKey:!!wa.hasKey,blocked:!!wa.blocked,pausedReason:wa.pausedReason||'',autoPaused:!!wa.pausedReason&&!wa.config.enabled};renderStatus();renderWa();say(text)}
+ catch(e){say(e.message)}finally{busy=false}
+}
+function changePassword(){
+ modal('Change password',form(notice('Re-encrypts your gym database and creates a fresh backup. Keep the new password safe — there is no reset option. Old backups still need the password they were created with.','orange')+field('Current password','current','','password','autocomplete="current-password" autofocus')+field('New password (10–60 chars)','next','','password','minlength="10" autocomplete="new-password"')+field('Confirm new password','again','','password','autocomplete="new-password"'),'Update password'),async v=>{
+  if(v.next!==v.again)return say('New passwords do not match.');
+  if(busy)return;busy=true;
+  try{
+   let ns=b64(rand(16)),nk=await derive(v.next,ns),raw=await seal(db,nk,ns);
+   let auth=await api('password',{currentPassword:v.current,password:v.next,raw,snapshot:snapshot(db)});
+   session=auth.token;rev=auth.rev;filesStatus=auth.files;waStatus=auth.waStatus||waStatus;key=nk;salt=ns;revision=raw;
+   closeModal();draw();say('Password updated. Save a new backup copy.')
+  }catch(e){say(e.message)}finally{busy=false}
+ })
+}
+function unlockOwner(){
+ modal('Owner unlock',form(notice('Enter the owner password to view expenses, profit, backups, plans and WhatsApp settings.','sky')+field('Owner password','pass','','password','autofocus autocomplete="current-password"'),'Unlock owner view'),async v=>{
+  if(busy)return;busy=true;
+  try{
+   await api('verify',{password:v.pass});
+   reception=false;closeModal();draw();say('Owner view unlocked')
+  }catch(e){say(e.message)}finally{busy=false}
+ })
+}
+function testWa(){
+ const options=Object.entries(wa.rules);
+ modal('Send one test',form(sel('Saved template','kind',options.map(a=>a[1][0]))+field('Your WhatsApp number (+91)','phone','','tel','pattern="[6-9][0-9]{9}"')+notice('A real test message using sample values will go to this number. Charges may apply.','orange')+'<label class="flex"><input type="checkbox" required name="agree">This is my test number and I agree to receive a message.</label>','Send test'),async v=>{
+ if(busy)return;busy=true;
+ try{const {result}=await api('test',{phone:v.phone,kind:options.find(a=>a[1][0]===v.kind)[0],consent:!!v.agree});
+ modal('Test result',notice(esc(result.status)+' · '+esc(result.reason||'Check WhatsApp to confirm delivery.'),result.status==='Accepted'?'mint':'orange')+b('Back to settings','wa','solid'))}
+ catch(e){say(e.message)}finally{busy=false}
+ })
+}
+
+
+function setup(restore=false){if(location.protocol==='file:'){modal('Start the admin panel',notice('This is the offline sales demo. For real data and API setup, extract the ZIP and run Start-GymPilot.cmd.','mint')+b('Close','close'));return;}
+let existing=read(LIVE),fresh=!restore&&!existing;
+modal(restore?'Restore gym backup':fresh?'Set up my gym':'Unlock workspace',form((fresh?field('Gym name','gym','','text','autofocus pattern=".*\\S.*"')+field('Owner name','owner','','text','pattern=".*\\S.*"'):restore?'<label>GymPilot backup<input type="file" accept=".json" required id="file"></label>':'')+field(restore?'Backup password':'Password','pass','','password',fresh?'minlength="10" autocomplete="new-password"':'autocomplete="current-password"')+(fresh?field('Confirm password','again','','password','autocomplete="new-password"')+notice('Records stay on this computer. Excel reports include contact details and are readable without a password. Use at least 10 characters. Keep the password safe. It cannot be recovered. Back up daily from Settings.','orange'):restore?notice(existing?'This replaces records and clears WhatsApp settings. Save a backup first. The backup password will unlock your restored gym.':'Use a backup you created in GymPilot.','orange'):'') ,restore?'Restore records':fresh?'Create workspace':'Unlock'),async v=>{
+if(fresh&&v.pass!==v.again)return say('Passwords do not match.');
+if(restore&&existing&&!confirm('Replace the current workspace with this backup?'))return;
+busy=true;try{let data,k,s,raw,auth;
+if(fresh){data=initial();data.gym=v.gym.trim();data.owner=v.owner.trim();s=b64(rand(16));k=await derive(v.pass,s);raw=await seal(data,k,s)}
+else{if(restore)raw=await $('#file').files[0].text();else {auth=await api('login',{password:v.pass});raw=auth.raw;}[data,k,s]=await openClub(raw,v.pass)}
+if(restore||fresh)auth=await api(existing?'restore':'create',{password:v.pass,raw,snapshot:snapshot(data)});
+session=auth.token;rev=auth.rev;filesStatus=auth.files;waStatus=auth.waStatus||null;reception=false;info.exists=true;
+db=data;costPeriod=costQuery='';key=k;salt=s;live=true;stale=false;revision=raw;touch();go('Overview');say(fresh?'Workspace ready':'Workspace unlocked')
+}catch(e){say(e.name==='Error'?e.message:'Check backup and password.')}finally{busy=false}})
+}
+let lastAction=Date.now();
+function touch(){if(live&&Date.now()-lastAction>=900000){lock();return}lastAction=Date.now()}
+function lock(){if(busy)return;if(session)api('logout').catch(()=>{});closeModal();$('.receipt').innerHTML='';$('#toast').textContent='';boot();setup()}
+function tick(){if(!db||busy)return;if(live&&(page==='Settings'||page==='Overview'||waStatus?.autoPaused||waStatus?.blocked||filesStatus?.excelError||filesStatus?.backupError))localAction('files');if(live&&Date.now()-lastAction>=900000)lock();if(today!==now()){today=now();closeModal();draw();say('New day. Lists refreshed.')}}
+document.addEventListener('visibilitychange',tick);setInterval(tick,15000);
+document.addEventListener('keydown',e=>{touch();if(db&&e.key==='/'&&!D.open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();picker('search')}if(e.key==='Escape')menu(false)});
+document.addEventListener('pointerdown',touch);D.oncancel=e=>{if(busy)e.preventDefault()};D.onclose=()=>{if(!D.open&&D.contains($('#toast')))document.body.append($('#toast'))};
+document.addEventListener('click',async e=>{
+let btn=e.target.closest('[data-a]');if(!btn||busy)return;
+let [a,x,y]=btn.dataset.a.split(':'),m=uid(x),l=db.leads.find(z=>z.id===x);
+if(a!=='menu')menu(false);
+switch(a){
+case 'menu':menu(true);break;
+case 'close':closeModal();break;
+case 'go':go(x,y);break;
+case 'setup':setup();break;
+case 'lock':lock();break;
+case 'reception':if(live&&confirm('Switch to Reception desk mode? Revenue, expenses, backups and WhatsApp API settings will be hidden until you enter the owner password. Note: use Lock workspace when leaving the computer unattended.')){reception=true;if(['Expenses','Settings'].includes(page))page='Overview';draw();say('Reception mode enabled')}break;
+case 'ownerUnlock':unlockOwner();break;
+case 'chgPass':if(live)changePassword();break;
+case 'restore':if(reception)return unlockOwner();setup(true);break;
+case 'sync':case 'xlsx':if(reception)return unlockOwner();await localAction(a);break;
+case 'current':costPeriod=costQuery='';draw();break;
+case 'expense':if(reception)return unlockOwner();expenseForm((db.expenses||[]).find(e=>e.id===x));break;
+case 'removeCost':if(reception)return unlockOwner();if(confirm('Remove this expense from your records and update cash profit?'))change(d=>{d.expenses=d.expenses.filter(e=>e.id!==x)},'Expense removed');break;
+case 'backup':if(reception)return unlockOwner();download(revision,'application/json','GymPilot-Backup-'+today+'.json');break;
+case 'reset':if(!live&&confirm('Replace all demo edits with fresh sample records?')){localStorage.removeItem(DEMO);boot()}break;
+case 'add':enroll();break;
+case 'edit':contact(m,false);break;
+case 'lead':contact(l,true);break;
+case 'delLead':if(l&&confirm('Delete lead '+l.name+'?'))change(d=>{d.leads=d.leads.filter(z=>z.id!==x)},'Lead deleted');break;
+case 'convert':enroll(null,l);break;
+case 'pay':collect(m);break;
+case 'voidPay':{let p=db.payments.find(z=>z.id===x);if(p&&!p.voided&&!reception)voidPayment(p);break;}
+case 'renew':enroll(m);break;
+case 'freeze':if(m&&!m.archived&&hasTerm(m))freezeMember(m);break;
+case 'unfreeze':if(m&&isFrozen(m))unfreezeMember(m);break;
+case 'archive':if(m&&!m.archived&&confirm('Archive '+m.name+'? They will be hidden from active lists, check-ins, dues and reminders. Payment history stays intact.'))change(d=>{let z=d.members.find(y=>y.id===x);z.archived=true;delete z.frozenUntil;delete z.freezeReason;delete z.freezeDays;delete z.freezeStart},'Member archived',()=>profile(uid(x)));break;
+case 'unarchive':if(m&&m.archived)change(d=>{delete d.members.find(y=>y.id===x).archived},'Member restored',()=>profile(uid(x)));break;
+case 'receipt':receipt(x);break;
+case 'print':closeModal();window.print();break;
+case 'profile':profile(m);break;
+case 'visit':if(active(m)&&!visited(x))change(d=>d.visits.unshift({mid:x,day:today,t:Date.now()}),m.name+' checked in');break;
+case 'unvisit':if(m&&visited(x)&&confirm("Undo today's check-in for "+m.name+'?'))change(d=>{d.visits=d.visits.filter(v=>!(v.mid===x&&v.day===today))},'Check-in undone');break;
+case 'search':case 'checkin':case 'collect':picker(a);break;
+case 'wa':if(reception)return unlockOwner();showWhatsApp();break;
+case 'test':if(reception)return unlockOwner();testWa();break;
+case 'pause':if(reception)return unlockOwner();await updateWa('pause',{},'Sending paused');break;
+case 'retry':if(reception)return unlockOwner();if(confirm('Queue this rejected reminder again if still due?'))await updateWa('retry',{id:x},'Queued');break;
+case 'disconnect':if(reception)return unlockOwner();if(confirm('Remove the API key and pause all messages?'))await updateWa('clear',{},'Disconnected');break;
+case 'rules':if(reception)return unlockOwner();rules();break;
+case 'msg':message(tasks().find(t=>t.k===x));break;
+case 'copy':try{await navigator.clipboard.writeText($('#draft').value);say('Message copied')}catch{$('#draft').select();say('Select Copy on your device.')}break;
+case 'done':change(d=>{if(d.done[x]===today)delete d.done[x];else d.done[x]=today},db.done[x]===today?'Task reopened':'Done for today');break;
+case 'csv':if(reception)return unlockOwner();csv();break;
+case 'plan':if(reception)return unlockOwner();plan(x);break;
+}});
+async function start(){
+ try{info=location.protocol==='file:'?{rules:{"welcome":["Welcome","Hi {{1}}, your {{2}} membership at {{3}} is confirmed through {{4}}. Thank you for joining us."],"receipt":["Payment receipt","Hi {{1}}, {{2}} received your payment of INR {{3}}. Your receipt number is {{4}}. Thank you."],"renewal":["Renewal","Hi {{1}}, your membership at {{2}} is valid through {{3}}. Contact reception for renewal details."],"balance":["Pending balance","Hi {{1}}, our records at {{2}} show INR {{3}} outstanding on your gym account. Please contact us if already paid."],"trial":["Trial follow-up","Hi {{1}}, you asked about a trial at {{2}}. Reply with your preferred visiting time or reply STOP to opt out."],"inactive":["Missed visits","Hi {{1}}, we miss seeing you at {{2}}. Would you like help planning your next visit? Reply STOP to opt out."]},exists:false}:await api('info');boot();if(info.exists)setup()}
+ catch(e){main.innerHTML=notice('Start GymPilot using Start-GymPilot.cmd and open the address displayed there.','orange')}
+}
+start();
+</script></body></html>
+
