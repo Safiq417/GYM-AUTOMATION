@@ -35,6 +35,9 @@ dialog{margin:auto;width:min(520px,94vw);border:0;border-radius:18px;padding:0;c
 .stats .stat:nth-child(2) .spark{width:22%;right:6%}.stat .value{overflow-wrap:anywhere}.stat:nth-child(2) .value{font-size:clamp(24px,2.05vw,34px)}
 @media(max-width:1150px) and (min-width:801px){.stats .stat:nth-child(2) .spark{display:none}}
 @media print{body{background:white}body>*:not(.receipt),dialog[open]{display:none!important}.receipt{display:grid;padding:40px}dialog::backdrop{display:none}}
+.qrBox{display:grid;place-items:center;padding:16px;background:white;border:1px solid var(--edge);border-radius:14px;margin:auto}
+.qrBox svg{display:block;max-width:100%;height:auto}
+.recCode{font-family:Consolas,monospace;font-size:19px;font-weight:700;letter-spacing:1.2px;text-align:center;background:#f0f7f4;border:2px dashed var(--green);border-radius:12px;padding:14px;user-select:all}
 
 .wideDialog{width:min(620px,94vw)}.automation{display:grid;gap:5px;border:1px solid var(--edge);border-radius:13px;padding:12px 15px}.automation small{font-size:14px}.automation details{margin-top:4px}.automation summary{cursor:pointer;font-size:14px;color:var(--green);font-weight:550}.automation details[open] summary,.automation details input{margin-bottom:9px}.notice input[type=checkbox],.automation input[type=checkbox]{flex:none}
 @media(max-width:500px){.btns button{white-space:normal}.modal .btns{flex-wrap:wrap}.notice{padding:11px}}
@@ -98,7 +101,7 @@ async function change(fn,msg,after){
 if(busy)return;busy=true;let next=structuredClone(db),slot=live?LIVE:DEMO;
 try{fn(next);let raw=live?await seal(next,key,salt):JSON.stringify(next);
 if(live){
- let r=await api('save',{raw,snapshot:snapshot(next)});rev=r.rev;filesStatus=r.files;if(r.waStatus)waStatus=r.waStatus;
+ let r=await api('save',{raw,snapshot:snapshot(next),plans:next.plans});rev=r.rev;filesStatus=r.files;if(r.waStatus)waStatus=r.waStatus;
 }else{
  if(read(slot)!==revision)return say('Another tab changed the demo. Reload.');
  localStorage.setItem(slot,raw)
@@ -128,6 +131,9 @@ function stateReadout(){
 function statusWarning(){
  if(!live)return '';
  let out='';
+ if(waStatus&&waStatus.pendingCount>0){
+  out+=`<div class="notice sky" style="margin-bottom:12px"><b>${waStatus.pendingCount} pending join request${waStatus.pendingCount>1?'s':''}</b> from QR self-registration. ${b('Review & approve','joins','text')}</div>`;
+ }
  if(waStatus&&!reception&&(waStatus.blocked||waStatus.autoPaused)){
   out+=`<div class="notice rose" style="margin-bottom:12px"><b>WhatsApp automation ${waStatus.blocked?'stopped':'paused'}.</b> ${esc(waStatus.pausedReason||'Check storage and provider settings before re-enabling.')} ${b('Open WhatsApp','wa','text')}</div>`;
  }
@@ -194,8 +200,9 @@ $('aside').innerHTML=`<div class="logo"><svg viewBox="0 0 40 36"><path d="M1 21 
 function nav(p){return b(p,'go:'+p,p===page?'active':'',p)}
 $('.bar').innerHTML=`<div class="mobile">${icon('menu','menu','Open menu')}</div>${b('Search members...<kbd>/</kbd>','search','search','search')}<div class="group">${reception?b('Reception mode','ownerUnlock','badge sky'):live?icon('lock','lock','Lock workspace'):b('Demo mode','setup','badge orange')}<button class="icon" data-a="go:Follow-ups" aria-label="${n} follow-ups">${ic('bell')}${n?'<span class="dot"></span>':''}</button><div class="profile flex"><span class="avatar mint">${initials(reception?'Desk':db.owner)}</span><div><b>${esc(reception?'Reception Desk':db.owner)}</b><small>${reception?'Limited view':'Gym owner'}</small></div></div></div>`;
 let a=b('Add member','add','solid','plus'),c=b('Check in','checkin',page==='Overview'?'outline':'solid','enter'),exp=reception?'':b('Export CSV','csv','outline','download');
+let jn=live?b('QR Join'+(waStatus?.pendingCount?' ('+waStatus.pendingCount+')':''),'joins','outline','calendar'):'';
 let subtitle=[date(today).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),db.members.filter(m=>!m.archived).length+' members · '+db.members.filter(active).length+' active',db.visits.filter(v=>v.day===today).length+' check-ins today',reception?'Collect dues and print receipts':'Collections, receipts and outstanding balances','Track enquiries and convert trials into memberships',n+' open tasks · Updated from your records', 'Gym details, plans and data','Track spending and monthly cash profit'][pages.indexOf(page)];
-let controls=[c+a,exp+a,exp+c,exp+b('Record payment','collect','solid','plus'),b('Add lead','lead','solid','plus'),reception?'':b('Automation rules','rules','outline','Settings'),live?b('Lock workspace','lock','solid','lock'):b(read(LIVE)?'Unlock my gym':'Set up my gym','setup','solid','gym'),(live?b('Download Excel','xlsx','outline','download'):'')+b('Add expense','expense','solid','plus')][pages.indexOf(page)];
+let controls=[jn+c+a,exp+(reception?'':b('Import CSV','importCsv','outline'))+jn+a,exp+c,exp+b('Record payment','collect','solid','plus'),b('Add lead','lead','solid','plus'),reception?'':b('Automation rules','rules','outline','Settings'),live?b('Lock workspace','lock','solid','lock'):b(read(LIVE)?'Unlock my gym':'Set up my gym','setup','solid','gym'),(live?b('Download Excel','xlsx','outline','download'):'')+b('Add expense','expense','solid','plus')][pages.indexOf(page)];
 main.innerHTML=`<div id="saveWarning">${statusWarning()}</div><div class="head"><div><h1>${page}</h1><div class="sub">${subtitle}</div></div><div class="btns">${controls}</div></div>${page==='Overview'?overview():page==='Settings'?settings():page==='Expenses'?expensesPage():listing()}`;
 if(page==='Overview')chart();else if(page==='Expenses')bindExpenses();else if(page!=='Settings')bindList();else bindSettings()}
 const opts=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
@@ -252,16 +259,30 @@ function csv(){let a=records(),rows=page==='Members'||filter==='Dues'?[['Member'
 download('\ufeff'+rows.map(r=>r.map(x=>'"'+(/^\s*[=+\-@]/.test(x)?"'":'')+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv','GymPilot-'+page+'-'+filter+'-'+today+'.csv')}
 const field=(l,n,v='',type='text',attrs='')=>`<label>${l}<input name="${n}" value="${esc(v)}" type="${type}" required maxlength="60" ${attrs}></label>`,sel=(l,n,a,v)=>`<label>${l}<select name="${n}">${opts(a,v)}</select></label>`,form=(html,label)=>`<form class="stack">${html}<div class="btns end">${b('Cancel','close','outline')}<button class="solid">${label}</button></div></form>`,notice=(t,c='neutral')=>`<div class="notice ${c}">${t}</div>`,num=(l,n,v,lo=1,hi=9999999)=>field(l,n,v,'number',`min="${lo}" max="${hi}" step="1"`),person=m=>field('Full name','name',m?.name,'text','autofocus pattern=".*\\S.*"')+field('Mobile number (+91)','phone',m?.phone,'tel','inputmode="numeric" pattern="'+(m?.sample?'[0-9]{10}':'[6-9][0-9]{9}')+'" placeholder="10 digits"'),method=()=>sel('Payment method','mode',modes);
 function picker(type){
-modal(({search:'Search members',checkin:'Member check-in',collect:'Collect balance'})[type],'<input type="search" autofocus id="pick" placeholder="Search by name or mobile" aria-label="Find member"><div class="list"></div>');
+modal(({search:'Search members',checkin:'Member check-in',collect:'Collect balance'})[type],(type==='checkin'?'<input type="text" id="qrScan" placeholder="Scan QR pass or paste member ID + Enter" aria-label="QR check-in">':'')+'<input type="search" autofocus id="pick" placeholder="Search by name or mobile" aria-label="Find member"><div class="list"></div>');
 function update(){let ms=db.members.filter(m=>match(m,$('#pick').value)&&(type==='search'||!m.archived)&&(type!=='collect'||m.due)).slice(0,30);
 $('.list').innerHTML=ms.map(m=>`<div class="between row">${member(m)}${type==='collect'?b(money(m.due),'pay:'+m.id,'solid sm'):type==='search'?status(m):isFrozen(m)?badge('Frozen','sky'):!hasTerm(m)?b('Renew','renew:'+m.id,'outline sm'):visited(m.id)?badge('Checked in','mint'):b('Check in','visit:'+m.id,'solid sm')}</div>`).join('')||'<div class="empty">'+(type==='collect'?'No outstanding balances':'No members found')+'</div>'}
+if(type==='checkin'&&$('#qrScan')){
+ $('#qrScan').onkeydown=e=>{
+  if(e.key!=='Enter')return;e.preventDefault();
+  const raw=$('#qrScan').value.trim(),mid=raw.startsWith('GYMPILOT:')?raw.slice(9).trim():raw;
+  $('#qrScan').value='';
+  const m=db.members.find(x=>x.id===mid||x.phone===mid);
+  if(!m)return say('QR / ID not found.');
+  if(m.archived)return say(m.name+' is archived.');
+  if(isFrozen(m))return profile(m);
+  if(!hasTerm(m)){say(m.name+' plan expired!');return profile(m);}
+  if(visited(m.id)){say(m.name+' already checked in today.');return profile(m);}
+  change(d=>d.visits.unshift({mid:m.id,day:today,t:Date.now()}),m.name+' checked in'+(m.due?' · Balance due '+money(m.due):''),()=>profile(uid(m.id)));
+ };
+}
 $('#pick').oninput=update;update()}
 function profile(m){let history=db.payments.filter(p=>p.mid===m.id);
 modal('Member details',`<div class="flex">${avatar(m)}<div class="grow"><h2>${esc(m.name)}</h2><small>+91 ${esc(m.phone)}</small></div>${status(m)}</div>
 ${isFrozen(m)?notice('Membership frozen through '+fmt(m.frozenUntil)+(m.freezeReason?' · '+esc(m.freezeReason):'')+'. Check-ins and inactive reminders are paused.','sky'):''}
 ${m.archived?notice('This member is archived. Restore to resume check-ins, dues and reminders.','neutral'):''}
 <div class="grid">${[['Plan',esc(m.plan)],['Valid through',fmt(m.end)],['Joined',fmt(m.joined)],['Balance',money(m.due)],['Last visit',db.visits.some(v=>v.mid===m.id)?fmt(lastVisit(m)):'No visits'],['Total visits',db.visits.filter(v=>v.mid===m.id).length]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+'</b></div>').join('')}</div>
-<div class="btns">${active(m)?visited(m.id)?badge('Checked in today','mint')+b('Undo check-in','unvisit:'+m.id,'text'):b('Check in','visit:'+m.id,'solid','enter'):''}${!m.archived&&m.due?b('Collect','pay:'+m.id,'solid'):''}${!m.archived?b('Renew','renew:'+m.id):''}${!m.archived&&hasTerm(m)?(isFrozen(m)?b('Unfreeze','unfreeze:'+m.id,'outline'):b('Freeze','freeze:'+m.id,'outline')):''}${b('Edit','edit:'+m.id)}${b(m.archived?'Restore':'Archive',(m.archived?'unarchive:':'archive:')+m.id,m.archived?'outline':'danger sm')}</div><div class="line"></div><h3>Payment history</h3><div class="history">${history.map(p=>b(`<span class="grow">${fmt(p.date)}<small>${esc(p.plan)} · ${esc(p.mode)}${p.voided?' · VOIDED':''}</small></span>${p.voided?badge('Voided','rose'):money(p.amount)} ${ic('next')}`,'receipt:'+p.id,'row')).join('')||'<small>No payments yet</small>'}</div>`)}
+<div class="btns">${active(m)?visited(m.id)?badge('Checked in today','mint')+b('Undo check-in','unvisit:'+m.id,'text'):b('Check in','visit:'+m.id,'solid','enter'):''}${!m.archived&&m.due?b('Collect','pay:'+m.id,'solid'):''}${!m.archived?b('Renew','renew:'+m.id):''}${!m.archived&&hasTerm(m)?(isFrozen(m)?b('Unfreeze','unfreeze:'+m.id,'outline'):b('Freeze','freeze:'+m.id,'outline')):''}${live&&!m.archived?b('QR Pass','qrPass:'+m.id,'outline'):''}${b('Edit','edit:'+m.id)}${b(m.archived?'Restore':'Archive',(m.archived?'unarchive:':'archive:')+m.id,m.archived?'outline':'danger sm')}</div><div class="line"></div><h3>Payment history</h3><div class="history">${history.map(p=>b(`<span class="grow">${fmt(p.date)}<small>${esc(p.plan)} · ${esc(p.mode)}${p.voided?' · VOIDED':''}</small></span>${p.voided?badge('Voided','rose'):money(p.amount)} ${ic('next')}`,'receipt:'+p.id,'row')).join('')||'<small>No payments yet</small>'}</div>`)}
 function freezeMember(m){
  modal('Freeze membership',form(notice(esc(m.name)+' · Current expiry '+fmt(m.end)+'. Freezing pauses check-ins and extends expiry by the same number of days.','sky')+num('Freeze days','days',15,1,365)+field('Reason (optional)','reason','','text','placeholder="e.g. Travel or injury" novalidate'), 'Freeze membership'),v=>{
   let days=Number(v.days),newEnd=shift(m.end,days),until=shift(today,days-1);
@@ -289,18 +310,27 @@ function voidPayment(p){
  })
 }
 function addPay(d,m,amount,mode,plan){if(!amount)return;let p={at:Date.now(),no:++d.seq,id:id(),mid:m.id,amount,mode,plan,date:today,end:m.end,balance:m.due};d.payments.unshift(p);return p.id}
-function enroll(m,lead){
-let start=m&&hasTerm(m)?shift(m.end,1):today,maxStart=shift(today,365);
-modal(m?'Renew membership':lead?'Convert to member':'Add member',form((!live?notice('Demo only. Use sample contact details.','orange'):'')+(m?notice(esc(m.name)+' · Recommended start '+fmt(start))+field('Start date','start',start,'date','max="'+maxStart+'" min="2000-01-01"'):person(lead)+consent(lead)+field('Start date','start',today,'date','max="'+maxStart+'" min="2000-01-01"'))+sel('Membership plan','plan',db.plans.filter(p=>!p.archived).map(p=>p.name),m?.plan)+`<div class="grid">${num('Fee (₹)','fee',0,0)}${num('Paid now (₹)','paid',0,0)}</div>`+method()+'<div id="calc"></div>',m?'Renew membership':'Save member'),v=>{
+function phoneCheck(name,phone,excludeId){
+ const nm=name.trim().toLowerCase();
+ const exact=db.members.find(x=>x.id!==excludeId&&x.phone===phone&&x.name.trim().toLowerCase()===nm);
+ if(exact)return {exact};
+ const shared=db.members.filter(x=>x.id!==excludeId&&x.phone===phone);
+ return {shared};
+}
+function enroll(m,lead,joinReq){
+let start=joinReq?.start||(m&&hasTerm(m)?shift(m.end,1):today),maxStart=shift(today,365),prefill=lead||joinReq;
+let planNames=db.plans.filter(p=>!p.archived).map(p=>p.name);
+let initialPlan=(joinReq&&planNames.includes(joinReq.plan))?joinReq.plan:m?.plan;
+modal(m?'Renew membership':joinReq?'Approve QR registration':lead?'Convert to member':'Add member',form((!live?notice('Demo only. Use sample contact details.','orange'):'')+(joinReq?notice('QR Request '+esc(joinReq.ref)+' · Verify '+esc(joinReq.mode)+' payment received before clicking Save.','sky'):'')+(m?notice(esc(m.name)+' · Recommended start '+fmt(start))+field('Start date','start',start,'date','max="'+maxStart+'" min="2000-01-01"'):person(prefill)+consent(prefill)+field('Start date','start',start,'date','max="'+maxStart+'" min="2000-01-01"'))+sel('Membership plan','plan',planNames,initialPlan)+`<div class="grid">${num('Fee (₹)','fee',0,0)}${num('Paid now (₹)','paid',0,0)}</div>`+sel('Payment method','mode',modes,joinReq?.mode)+'<div id="calc"></div>',m?'Renew membership':joinReq?'Approve & Save':'Save member'),v=>{
 if(!m&&lead&&lead.phone!==v.phone&&v.opt&&!confirm('Did the new number agree to the selected messages?'))return; if(!m&&db.leads.some(x=>x.phone===v.phone&&x.stage!=='Joined'&&x.id!==lead?.id))return say('This enquiry exists. Convert it from Leads.');
-if(!m&&db.members.some(x=>x.phone===v.phone))return say('This number is already registered.');
+if(!m){const chk=phoneCheck(v.name,v.phone);if(chk.exact)return say('This member (same name & mobile) is already registered.');if(chk.shared.length&&!confirm('This number is already used by '+chk.shared.map(x=>x.name).join(', ')+'. Add as a family / shared-number member?'))return;}
 if(+v.paid>+v.fee)return say('Payment exceeds fee.');
 let termStart=v.start||start;
 let end=validThrough(termStart,db.plans.find(p=>p.name===v.plan)),pid,mid=m?.id||id();
-change(d=>{let x=m?d.members.find(y=>y.id===mid):{id:mid,name:v.name.trim(),phone:v.phone,joined:termStart,due:0,created:Date.now(),...preferences(v,lead),sample:!!lead?.sample};if(!m)d.members.unshift(x);
+change(d=>{let x=m?d.members.find(y=>y.id===mid):{id:mid,name:v.name.trim(),phone:v.phone,joined:termStart,due:0,created:Date.now(),...preferences(v,prefill),sample:!!lead?.sample};if(!m)d.members.unshift(x);
 x.terms??=m?[{plan:m.plan,end:m.end}]:[];
 x.terms.push({start:termStart,end,plan:v.plan,fee:Number(v.fee),paid:Number(v.paid)});
-x.plan=v.plan;x.end=end;delete x.frozenUntil;delete x.freezeReason;delete x.freezeDays;delete x.freezeStart;if(+v.fee>+v.paid){if(!x.due||!x.dueFrom)x.dueFrom=today;x.due+=+v.fee-v.paid}if(lead)Object.assign(d.leads.find(y=>y.id===lead.id),{stage:'Joined',mid});pid=addPay(d,x,+v.paid,v.mode,x.plan)},m?'Membership renewed':'Member saved',()=>pid?receipt(pid):profile(uid(mid)))});
+x.plan=v.plan;x.end=end;delete x.frozenUntil;delete x.freezeReason;delete x.freezeDays;delete x.freezeStart;if(+v.fee>+v.paid){if(!x.due||!x.dueFrom)x.dueFrom=today;x.due+=+v.fee-v.paid}if(lead)Object.assign(d.leads.find(y=>y.id===lead.id),{stage:'Joined',mid});pid=addPay(d,x,+v.paid,v.mode,x.plan)},m?'Membership renewed':'Member saved',()=>{if(joinReq)api('join-dismiss',{id:joinReq.id}).then(r=>{if(r.waStatus)waStatus=r.waStatus;renderStatus()}).catch(()=>{});pid?receipt(pid):profile(uid(mid))})});
 let f=D.querySelector('form'),e=f.elements;
 function calc(reset){let p=db.plans.find(p=>p.name===e.plan.value);if(reset)e.paid.value=e.fee.value=p.fee;e.paid.max=e.fee.value;let end=validThrough(e.start?.value||start,p);
 $('#calc').innerHTML=notice(`${term(p)} · Valid through <b>${fmt(end)}</b><br>Total balance after payment <b>${money((m?.due||0)+Number(e.fee.value)-Number(e.paid.value))}</b>`,'mint')}
@@ -313,7 +343,8 @@ modal('Payment receipt',html+`<div class="btns end">${!reception&&!p.voided?b('V
 function contact(m,isLead){
 if(isLead&&m?.stage==='Joined')return profile(uid(m.mid));
 modal(isLead?(m?'Edit lead':'Add lead'):'Edit member',form(person(m)+consent(m)+(isLead?sel('Lead source','source',['Walk-in','Instagram','Facebook','Google','Referral','Other'],m?.source)+sel('Stage','stage',['New','Trial','Interested','Closed'],m?.stage)+field('Follow-up date','next',m?.next||today,'date'):''),'Save changes')+(isLead&&m?'<div class="btns" style="margin-top:8px">'+b('Delete lead','delLead:'+m.id,'danger sm')+'</div>':''),v=>{
-if([...db.members,...db.leads.filter(x=>x.stage!=='Joined')].some(x=>x.phone===v.phone&&x.id!==m?.id))return say('This number is already in use.');
+if(!isLead){const chk=phoneCheck(v.name,v.phone,m?.id);if(chk.exact)return say('Another member with this same name & mobile already exists.');if(chk.shared.length&&!confirm('This number is also used by '+chk.shared.map(x=>x.name).join(', ')+'. Save as a shared family number?'))return;}
+else if([...db.members,...db.leads.filter(x=>x.stage!=='Joined')].some(x=>x.phone===v.phone&&x.id!==m?.id))return say('This number is already in use.');
 if(m&&m.phone!==v.phone&&v.opt&&!confirm('Has the new number agreed to the selected messages?'))return;
 Object.assign(v,preferences(v,m));
 if(!v.opt)v.promos=false;
@@ -337,7 +368,7 @@ if(allowed){let update=()=>$('#wa').href='https://wa.me/91'+m.phone+'?text='+enc
 function rules(){modal('Automation rules',form(num('Flag renewals this many days ahead','ahead',db.ahead,1,60)+num('Flag members inactive for this many days','inactive',db.inactive,1,180)+sel('Manual message language','language',['Hinglish','English'],db.language)+notice('The list refreshes when you open the app, after changes and at the start of each day. Unpaid balances and due leads appear automatically. Done hides a task for today. Configure automatic sending separately in WhatsApp.'),'Save rules'),v=>change(d=>Object.assign(d,{ahead:+v.ahead,inactive:+v.inactive,language:v.language}),'Rules updated'))}
 function settings(){return `<div class="grid formGrid"><div class="stack" style="align-content:start">${live?'<div id="filePanel">'+stateReadout()+'</div>':''}<form id="details" class="panel pad stack"><h2>Gym profile</h2>${field('Gym name','gym',db.gym,'text','pattern=".*\\S.*"')}${field('Owner name','owner',db.owner,'text','pattern=".*\\S.*"')}<label>Gym address (optional, on receipt)<input name="address" value="${esc(db.address||'')}" maxlength="120" placeholder="e.g. CG Road, Ahmedabad"></label><div class="grid"><label>Business phone (optional)<input name="phone" value="${esc(db.phone||'')}" maxlength="20" placeholder="e.g. 98765 43210"></label><label>GSTIN (optional)<input name="gstin" value="${esc(db.gstin||'')}" maxlength="20" placeholder="24ABCDE1234F1Z5"></label></div><label>UPI ID for dues receipts (optional)<input name="upi" value="${esc(db.upi||'')}" maxlength="60" placeholder="gymname@okaxis"></label><button class="solid">Save profile</button></form><div class="panel pad stack"><h2>Automations</h2>${b("WhatsApp setup","wa","solid","chat")}<p class="hint">Renewals within ${db.ahead} days · Inactive after ${db.inactive} days · ${db.language} reminders</p>${b('Edit rules','rules')}</div></div>
 <div class="stack" style="align-content:start"><div class="panel pad"><div class="between"><h2>Membership plans</h2>${b('Add plan','plan','text','plus')}</div>${db.plans.map((p,i)=>b(`<span class="grow wrap">${esc(p.name)}<small>${term(p)}${p.archived?' · Hidden':''}</small></span>${money(p.fee)}${ic('next')}`,'plan:'+i,'row')).join('')}</div>
-<div class="panel pad stack"><h2>${live?'Backup & storage':'Demo workspace'}</h2>${live?notice('Automatic backups stay on this computer. Copy a backup to a second protected device regularly. Provider credentials and message logs are excluded.','orange')+b('Download backup','backup','solid','download')+b('Change password','chgPass','outline','lock')+b('Restore backup','restore'):notice('Use sample data for demonstrations. Set up your gym to start with empty records and a password. This demo is separate and unprotected.','orange')+b(read(LIVE)?'Unlock my gym':'Set up my gym','setup','solid')+(!read(LIVE)?b('Restore backup','restore'):'')+b('Reset demo data','reset','danger')}<p class="hint">One gym per server. Keep the server running for automatic WhatsApp. Keep a single tab open while editing. The app locks after 15 minutes of inactivity.</p></div></div></div>`}
+<div class="panel pad stack"><h2>${live?'Backup & storage':'Demo workspace'}</h2>${live?notice('Automatic backups stay on this computer. Copy a backup to a second protected device regularly. Provider credentials and message logs are excluded.','orange')+b('Download backup','backup','solid','download')+b('Import Members CSV','importCsv','outline')+b(waStatus?.hasRecovery?'Regenerate Recovery Key':'Set up Recovery Key','recSetup','outline','lock')+b('Change password','chgPass','outline','lock')+b('Restore backup','restore'):notice('Use sample data for demonstrations. Set up your gym to start with empty records and a password. This demo is separate and unprotected.','orange')+b(read(LIVE)?'Unlock my gym':'Set up my gym','setup','solid')+b('Import Members CSV','importCsv','outline')+(!read(LIVE)?b('Restore backup','restore'):'')+b('Reset demo data','reset','danger')}<p class="hint">One gym per server. Keep the server running for automatic WhatsApp. Keep a single tab open while editing. The app locks after 15 minutes of inactivity.${live?(waStatus?.hasRecovery?' Recovery Key is active.':' No Recovery Key yet — set one up so you never lose access!'):''}</p></div></div></div>`}
 function bindSettings(){$('#details').onsubmit=e=>{e.preventDefault();let v=new FormData(e.target);change(d=>{d.gym=v.get('gym').trim();d.owner=v.get('owner').trim();d.address=v.get('address').trim();d.phone=v.get('phone').trim();d.gstin=v.get('gstin').trim();d.upi=v.get('upi').trim()},'Gym profile saved')}}
 
 let info,session='',rev=0,wa=null;
@@ -466,6 +497,137 @@ function unlockOwner(){
   }catch(e){say(e.message)}finally{busy=false}
  })
 }
+function setupRecovery(){
+ modal('Set up Recovery Key',form(notice('Generates a one-time printable Recovery Code so you can reset your password if you ever forget it. Creating a new code replaces any previous code.','sky')+field('Confirm current password','current','','password','autofocus autocomplete="current-password"'),'Generate Recovery Key'),async v=>{
+  if(busy)return;busy=true;
+  try{
+   const r=await api('recovery-setup',{currentPassword:v.current});
+   if(r.waStatus)waStatus=r.waStatus;
+   modal('Save Your Recovery Key',notice('Write this down or print it and keep it somewhere private. It will NOT be shown again!','orange')+`<div class="recCode">${esc(r.code)}</div><div class="btns end">${b('Copy code','copyRec:'+r.code,'outline')}${b('Print','print','solid')}${b('Done','close','outline')}</div>`);
+   $('.receipt').innerHTML=`<h2>${esc(db.gym)} — Recovery Key</h2><p>Keep this safe. Use it on the Unlock screen if you forget your password.</p><div style="font-family:Consolas,monospace;font-size:24px;font-weight:700;padding:18px;border:2px dashed #102b25;text-align:center">${esc(r.code)}</div><small>Generated ${today}</small>`;
+   draw();
+  }catch(e){say(e.message)}finally{busy=false}
+ })
+}
+function recoverAccount(){
+ modal('Reset password with Recovery Key',form(notice('Enter the 20-character Recovery Key you saved earlier and choose a new password (10–60 chars).','sky')+field('Recovery Key','code','','text','autofocus placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"')+field('New password (10–60 chars)','pass','','password','minlength="10" autocomplete="new-password"')+field('Confirm new password','again','','password','autocomplete="new-password"'),'Reset & Unlock'),async v=>{
+  if(v.pass!==v.again)return say('Passwords do not match.');
+  if(busy)return;busy=true;
+  try{
+   const auth=await api('recover',{code:v.code,password:v.pass});
+   const [data,k,s]=await openClub(auth.raw,v.pass);
+   session=auth.token;rev=auth.rev;filesStatus=auth.files;waStatus=auth.waStatus||null;reception=false;
+   db=data;costPeriod=costQuery='';key=k;salt=s;live=true;revision=auth.raw;touch();go('Overview');
+   say('Password reset! Generate a new Recovery Key in Settings.');
+  }catch(e){say(e.message)}finally{busy=false}
+ })
+}
+let pendingJoinsCache=[];
+async function showJoins(){
+ if(!live)return say('Set up a live gym to use QR Self-Registration.');
+ try{
+  const r=await api('join-panel');pendingJoinsCache=r.pending||[];
+  if(waStatus)waStatus.pendingCount=pendingJoinsCache.length;
+  const rows=pendingJoinsCache.length?pendingJoinsCache.map(j=>`<div class="between row" style="align-items:flex-start"><span class="grow"><b>${esc(j.name)}</b> <small>+91 ${esc(j.phone)} · ${esc(j.ref)}</small><small>${esc(j.plan)} (${money(j.fee)}) · Start ${fmt(j.start)} · ${esc(j.mode)}${j.opt?' · WA OK':''}</small></span><div class="btns">${b('Approve','approveJoin:'+j.id,'solid sm')}${b('Dismiss','dismissJoin:'+j.id,'danger sm')}</div></div>`).join(''):'<small>No pending registration requests yet.</small>';
+  modal('QR Self-Registration',`${r.external||r.lanEnabled?'':notice('Tip: Start GymPilot using <b>Start-GymPilot-WiFi.cmd</b> so phones on the same gym Wi-Fi can scan &amp; open the join form. Admin panel stays locked to this PC.','orange')}
+  <div class="qrBox">${r.svg}</div>
+  <div class="filePath">${esc(r.url)}</div>
+  <div class="btns" style="justify-content:center">${b('Print QR Standee','print','solid')}${b('Copy link','copyJoin:'+r.url,'outline')}${b('New code','rotateJoin','outline')}${b('Refresh','joins','text')}</div>
+  <div class="line"></div><h3>Pending requests (${pendingJoinsCache.length})</h3><div class="list">${rows}</div>`);
+  D.classList.add('wideDialog');
+  $('.receipt').innerHTML=`<div style="text-align:center;gap:14px;display:grid;place-items:center"><h1>${esc(db.gym)}</h1><h2>Scan to Join / Register</h2><div style="padding:12px;border:2px solid #102b25;border-radius:14px">${r.svg}</div><p>Fill your Name, Mobile &amp; Plan on your phone, then confirm payment at reception.</p><small>${esc(r.url)}</small></div>`;
+ }catch(e){say(e.message)}
+}
+async function showMemberQr(m){
+ try{
+  const r=await api('qr',{text:'GYMPILOT:'+m.id});
+  modal('Member QR Pass',`<div style="text-align:center" class="stack"><h3>${esc(m.name)}</h3><small>+91 ${esc(m.phone)} · ${esc(m.plan)} · Valid through ${fmt(m.end)}</small><div class="qrBox">${r.svg}</div><small>Scan at reception check-in</small><div class="btns" style="justify-content:center">${b('Print pass','print','solid')}${b('Back','profile:'+m.id,'outline')}</div></div>`);
+  $('.receipt').innerHTML=`<div style="text-align:center;display:grid;place-items:center;gap:10px"><h2>${esc(db.gym)}</h2><h3>${esc(m.name)}</h3><div>${esc(m.plan)} · Valid through ${fmt(m.end)}</div><div style="padding:10px;border:2px solid #102b25;border-radius:12px">${r.svg}</div><small>+91 ${esc(m.phone)} · Scan at reception</small></div>`;
+ }catch(e){say(e.message)}
+}
+function parseCsv(text){
+ text=text.replace(/^\ufeff/,'');
+ const rows=[];let row=[],cur='',q=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i],nx=text[i+1];
+  if(q){if(ch==='"'&&nx==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch}
+  else{if(ch==='"')q=true;else if(ch===','){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&nx==='\n')i++;row.push(cur);if(row.some(x=>x.trim()))rows.push(row);row=[];cur=''}else cur+=ch}
+ }
+ row.push(cur);if(row.some(x=>x.trim()))rows.push(row);
+ return rows;
+}
+function cleanPhone(v){
+ let d=String(v||'').replace(/\D/g,'');
+ if(d.length===12&&d.startsWith('91'))d=d.slice(2);
+ else if(d.length===11&&d.startsWith('0'))d=d.slice(1);
+ return /^[6-9]\d{9}$/.test(d)?d:'';
+}
+const MONTHS={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function cleanDate(v){
+ const s=String(v||'').trim();if(!s)return '';
+ let m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+ if(m)return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+ m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/);
+ if(m){let y=m[3].length===2?'20'+m[3]:m[3];let mo=Number(m[2]),da=Number(m[1]);if(mo>=1&&mo<=12&&da>=1&&da<=31)return `${y}-${pad(mo)}-${pad(da)}`}
+ m=s.match(/^(\d{1,2})[\s\-]([A-Za-z]{3,9})[\s\-,]+(\d{2,4})$/);
+ if(m){const mo=MONTHS[m[2].slice(0,3).toLowerCase()];if(mo){let y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${pad(mo)}-${pad(m[1])}`}}
+ return '';
+}
+function cleanMoney(v){const s=String(v||'').replace(/[₹,\/\-\s]|rs\.?|inr/gi,'');if(!s)return 0;const n=Math.round(Number(s));return Number.isFinite(n)&&n>=0?n:0}
+function openCsvImport(){
+ modal('Import Members (CSV)',`<div class="stack">
+ ${notice('Export your old Excel as <b>CSV (UTF-8)</b> and upload it here. Extra columns are safely ignored — you can map any column names in the next step.','sky')}
+ <label>Choose CSV file<input type="file" id="csvFile" accept=".csv,text/csv"></label>
+ <div class="btns">${b('Download sample CSV','sampleCsv','outline sm')}</div>
+ <div id="csvMap" class="stack"></div></div>`);
+ D.classList.add('wideDialog');
+ $('#csvFile').onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  const rows=parseCsv(await file.text());
+  if(rows.length<2){$('#csvMap').innerHTML=notice('CSV needs a header row and at least 1 member row.','orange');return;}
+  const headers=rows[0].map(h=>h.trim()),dataRows=rows.slice(1);
+  const guess=rx=>{const i=headers.findIndex(h=>rx.test(h));return i>=0?String(i):''};
+  const fields=[['name','Full name *',/name|member|customer|party/i],['phone','Mobile number *',/phone|mobile|contact|whatsapp|cell|ph\b/i],['plan','Plan / Package',/plan|package|membership|scheme/i],['joined','Joining / Start date',/join|start|from|admiss/i],['end','Expiry / Valid till',/expir|end|valid|till|due date/i],['due','Pending due (₹)',/due|balance|pending|remain/i]];
+  const optList=selIdx=>'<option value="">— Skip —</option>'+headers.map((h,i)=>`<option value="${i}" ${String(i)===selIdx?'selected':''}>${esc(h||'Column '+(i+1))}</option>`).join('');
+  $('#csvMap').innerHTML=`<div class="grid">${fields.map(([k,label,rx])=>`<label>${label}<select data-map="${k}">${optList(guess(rx))}</select></label>`).join('')}</div>
+  <label class="flex"><input type="checkbox" id="allowShared" checked>Allow different members sharing one mobile number (family)</label>
+  <div id="csvPreview"></div><div class="btns end">${b('Cancel','close','outline')}<button type="button" id="doImport" class="solid">Import valid rows</button></div>`;
+  const evalRows=()=>{
+   const getMap=k=>{const v=D.querySelector(`[data-map="${k}"]`).value;return v===''?-1:Number(v)};
+   const mp={name:getMap('name'),phone:getMap('phone'),plan:getMap('plan'),joined:getMap('joined'),end:getMap('end'),due:getMap('due')};
+   const allowShared=$('#allowShared').checked,fallbackPlan=db.plans.find(p=>!p.archived)||db.plans[0];
+   const seen=new Set(db.members.map(m=>m.name.trim().toLowerCase()+'|'+m.phone));
+   const phones=new Set(db.members.map(m=>m.phone));
+   const valid=[],skipped=[],bad=[];
+   for(let i=0;i<dataRows.length;i++){
+    const r=dataRows[i],nm=mp.name>=0?(r[mp.name]||'').trim():'',ph=mp.phone>=0?cleanPhone(r[mp.phone]):'';
+    if(!nm||!ph){bad.push('Row '+(i+2)+': '+(!nm?'Missing name':'Invalid phone'));continue}
+    const keyExact=nm.toLowerCase()+'|'+ph;
+    if(seen.has(keyExact)){skipped.push(nm+' ('+ph+')');continue}
+    if(!allowShared&&phones.has(ph)){skipped.push(nm+' (shared phone)');continue}
+    seen.add(keyExact);phones.add(ph);
+    const rawPlan=mp.plan>=0?(r[mp.plan]||'').trim():'';
+    const matchedPlan=db.plans.find(p=>p.name.toLowerCase()===rawPlan.toLowerCase());
+    const planName=rawPlan||fallbackPlan.name;
+    const joined=mp.joined>=0&&cleanDate(r[mp.joined])?cleanDate(r[mp.joined]):today;
+    const end=mp.end>=0&&cleanDate(r[mp.end])?cleanDate(r[mp.end]):validThrough(joined,matchedPlan||fallbackPlan);
+    const due=mp.due>=0?cleanMoney(r[mp.due]):0;
+    valid.push({id:id(),name:nm.slice(0,60),phone:ph,plan:planName,joined,end,due,...(due>0?{dueFrom:today}:{}),opt:false,promos:false,created:Date.now(),terms:[{start:joined,end,plan:planName}]});
+   }
+   $('#csvPreview').innerHTML=notice(`<b>${valid.length} ready to import</b> · ${skipped.length} duplicates skipped · ${bad.length} invalid rows${bad.length?'<br><small>'+esc(bad.slice(0,3).join(' | '))+'</small>':''}`,valid.length?'mint':'orange')+
+   (valid.length?table(['Name','Phone','Plan','Joined','Expires','Due'],valid.slice(0,5).map(m=>[esc(m.name),m.phone,esc(m.plan),m.joined,m.end,money(m.due)])):'');
+   $('#doImport').disabled=!valid.length;
+   return valid;
+  };
+  D.querySelectorAll('[data-map]').forEach(s=>s.onchange=evalRows);
+  $('#allowShared').onchange=evalRows;
+  evalRows();
+  $('#doImport').onclick=()=>{
+   const valid=evalRows();if(!valid.length)return;
+   change(d=>{d.members.unshift(...valid)},valid.length+' members imported! WhatsApp opt-in is OFF by default.');
+  };
+ };
+}
 function testWa(){
  const options=Object.entries(wa.rules);
  modal('Send one test',form(sel('Saved template','kind',options.map(a=>a[1][0]))+field('Your WhatsApp number (+91)','phone','','tel','pattern="[6-9][0-9]{9}"')+notice('A real test message using sample values will go to this number. Charges may apply.','orange')+'<label class="flex"><input type="checkbox" required name="agree">This is my test number and I agree to receive a message.</label>','Send test'),async v=>{
@@ -479,7 +641,7 @@ function testWa(){
 
 function setup(restore=false){if(location.protocol==='file:'){modal('Start the admin panel',notice('This is the offline sales demo. For real data and API setup, extract the ZIP and run Start-GymPilot.cmd.','mint')+b('Close','close'));return;}
 let existing=read(LIVE),fresh=!restore&&!existing;
-modal(restore?'Restore gym backup':fresh?'Set up my gym':'Unlock workspace',form((fresh?field('Gym name','gym','','text','autofocus pattern=".*\\S.*"')+field('Owner name','owner','','text','pattern=".*\\S.*"'):restore?'<label>GymPilot backup<input type="file" accept=".json" required id="file"></label>':'')+field(restore?'Backup password':'Password','pass','','password',fresh?'minlength="10" autocomplete="new-password"':'autocomplete="current-password"')+(fresh?field('Confirm password','again','','password','autocomplete="new-password"')+notice('Records stay on this computer. Excel reports include contact details and are readable without a password. Use at least 10 characters. Keep the password safe. It cannot be recovered. Back up daily from Settings.','orange'):restore?notice(existing?'This replaces records and clears WhatsApp settings. Save a backup first. The backup password will unlock your restored gym.':'Use a backup you created in GymPilot.','orange'):'') ,restore?'Restore records':fresh?'Create workspace':'Unlock'),async v=>{
+modal(restore?'Restore gym backup':fresh?'Set up my gym':'Unlock workspace',form((fresh?field('Gym name','gym','','text','autofocus pattern=".*\\S.*"')+field('Owner name','owner','','text','pattern=".*\\S.*"'):restore?'<label>GymPilot backup<input type="file" accept=".json" required id="file"></label>':'')+field(restore?'Backup password':'Password','pass','','password',fresh?'minlength="10" autocomplete="new-password"':'autocomplete="current-password"')+(fresh?field('Confirm password','again','','password','autocomplete="new-password"')+notice('Records stay on this computer. Excel reports include contact details and are readable without a password. Use at least 10 characters. After setup, create a Recovery Key in Settings. Back up daily.','orange'):restore?notice(existing?'This replaces records and clears WhatsApp settings. Save a backup first. The backup password will unlock your restored gym.':'Use a backup you created in GymPilot.','orange'):'') ,restore?'Restore records':fresh?'Create workspace':'Unlock')+(existing&&!restore&&info?.hasRecovery?'<div class="btns end">'+b('Forgot password? Use Recovery Key','recover','text')+'</div>':''),async v=>{
 if(fresh&&v.pass!==v.again)return say('Passwords do not match.');
 if(restore&&existing&&!confirm('Replace the current workspace with this backup?'))return;
 busy=true;try{let data,k,s,raw,auth;
@@ -492,7 +654,7 @@ db=data;costPeriod=costQuery='';key=k;salt=s;live=true;stale=false;revision=raw;
 }
 let lastAction=Date.now();
 function touch(){if(live&&Date.now()-lastAction>=900000){lock();return}lastAction=Date.now()}
-function lock(){if(busy)return;if(session)api('logout').catch(()=>{});closeModal();$('.receipt').innerHTML='';$('#toast').textContent='';boot();setup()}
+function lock(){if(busy)return;if(info&&waStatus)info.hasRecovery=!!waStatus.hasRecovery;if(session)api('logout').catch(()=>{});closeModal();$('.receipt').innerHTML='';$('#toast').textContent='';boot();setup()}
 function tick(){if(!db||busy)return;if(live&&(page==='Settings'||page==='Overview'||waStatus?.autoPaused||waStatus?.blocked||filesStatus?.excelError||filesStatus?.backupError))localAction('files');if(live&&Date.now()-lastAction>=900000)lock();if(today!==now()){today=now();closeModal();draw();say('New day. Lists refreshed.')}}
 document.addEventListener('visibilitychange',tick);setInterval(tick,15000);
 document.addEventListener('keydown',e=>{touch();if(db&&e.key==='/'&&!D.open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();picker('search')}if(e.key==='Escape')menu(false)});
@@ -510,6 +672,17 @@ case 'lock':lock();break;
 case 'reception':if(live&&confirm('Switch to Reception desk mode? Revenue, expenses, backups and WhatsApp API settings will be hidden until you enter the owner password. Note: use Lock workspace when leaving the computer unattended.')){reception=true;if(['Expenses','Settings'].includes(page))page='Overview';draw();say('Reception mode enabled')}break;
 case 'ownerUnlock':unlockOwner();break;
 case 'chgPass':if(live)changePassword();break;
+case 'recSetup':if(live&&!reception)setupRecovery();break;
+case 'recover':recoverAccount();break;
+case 'copyRec':{const raw=btn.dataset.a.slice(8);try{await navigator.clipboard.writeText(raw);say('Recovery Key copied')}catch{say('Select and copy the code manually.')}break;}
+case 'joins':if(live)await showJoins();break;
+case 'rotateJoin':if(live&&!reception&&confirm('Generate a new QR join code? Old printed QR posters will stop working.')){await api('join-rotate');await showJoins();say('New QR code generated')}break;
+case 'copyJoin':{const raw=btn.dataset.a.slice(9);try{await navigator.clipboard.writeText(raw);say('Join link copied')}catch{say('Select and copy the link manually.')}break;}
+case 'approveJoin':{const jr=pendingJoinsCache.find(z=>z.id===x);if(jr)enroll(null,null,jr);break;}
+case 'dismissJoin':{if(confirm('Dismiss this pending request?')){const r=await api('join-dismiss',{id:x});if(r.waStatus)waStatus=r.waStatus;await showJoins();say('Request dismissed')}break;}
+case 'qrPass':if(live&&m)await showMemberQr(m);break;
+case 'importCsv':if(reception)return unlockOwner();openCsvImport();break;
+case 'sampleCsv':download('\ufeffName,Phone,Plan,Joined,Expires,Due\r\nRahul Patel,9876543210,Monthly,2026-12-01,2026-12-31,0\r\nPriya Patel,9876543210,Quarterly,2026-12-10,2027-03-09,500\r\n','text/csv','GymPilot-Sample-Import.csv');break;
 case 'restore':if(reception)return unlockOwner();setup(true);break;
 case 'sync':case 'xlsx':if(reception)return unlockOwner();await localAction(a);break;
 case 'current':costPeriod=costQuery='';draw();break;
