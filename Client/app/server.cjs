@@ -185,7 +185,7 @@ function server(app,port,external=''){
   res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',policy);res.setHeader('Referrer-Policy','no-referrer');
   try{
-   if(req.method==='GET'&&req.url==='/healthz'){return res.end(JSON.stringify({ok:true}))}
+   if((req.method==='GET'||req.method==='HEAD')&&req.url==='/healthz'){return res.end(req.method==='HEAD'?'':JSON.stringify({ok:true}))}
    if(req.method==='GET'&&req.url==='/favicon.ico'){res.statusCode=204;return res.end()}
    if(req.method==='GET'&&req.headers.host==='localhost:'+port){res.statusCode=302;res.setHeader('Location',base+'/');return res.end()}
    let local=req.headers.host===new URL(base).host;
