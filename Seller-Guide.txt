@@ -1,0 +1,36 @@
+GYMPILOT PRO    /    Seller notes
+
+CLIENT DEMO
+Client/app/desk.html ko directly Chrome me khol sakte ho. Demo me Settings
+se plans edit karo. 3 Months ka custom plan banao, Add member me select
+karke fees aur expiry dikhao. Demo kabhi actual message send nahi karta.
+WhatsApp menu me sample templates dikhenge. Real setup ke liye client ko
+poora Client folder do. Start-GymPilot.cmd se app chalu karein.
+
+OFFER
+"Sir, aap plan ka rate aur time khud set kar sakte hain. Aapki reception
+team fees aur check-in record karegi. WhatsApp approval aur setup ke baad
+jin members ne permission di hai unko reminder automatically ja sakta hai."
+
+HANDOVER CHECKLIST
+- One separate install, server and data folder per gym. Never share live
+  records, provider credentials or the local key across clients.
+- Ask the owner to enter the password and provider key privately.
+- Configure plans and test membership end dates, balances and receipts.
+- Confirm sender approval, templates, opt-ins and provider charges.
+- Save paused, send a test to an approved number and check actual delivery.
+- Demonstrate pause, backup and restore. Ask who monitors incoming opt-outs.
+- This package has no hosting subscription, white-label licence enforcement,
+  automatic incoming reply processing, biometric device or payment gateway.
+- Do not promise 24/7 sending on a sleeping or powered-off computer.
+- No production provider account was used in the bundled tests.
+
+LOCAL EXCEL EDITION
+Give each gym the Client folder and Start-Here-Hinglish.txt. Use a separate
+computer or Windows account per client. No hosted database is needed.
+The gym's data folder is outside the app. Never copy that folder into a
+distribution. Keep an external backup and verify a restore in a test setup.
+The desktop report is plain Excel. It is generated from saved records.
+WhatsApp automation requires the computer to be awake and the app running.
+For QA use node Tests/Verify.cjs and node Tests/Local.cjs with Node 24+.
+Tests use temporary folders, local HTTP and simulated provider responses.
