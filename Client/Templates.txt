@@ -1,0 +1,54 @@
+GYMPILOT PRO | Suggested WhatsApp templates
+
+Submit these to your provider for approval. They are not pre-approved.
+Choose plain text body only and positional variables. No header or buttons.
+Use language en or change the language in GymPilot to match your approvals.
+You can customize wording and names. Keep the field order and count.
+
+WELCOME
+gympilot_welcome
+Name, Plan, Gym, Expiry date
+
+Hi {{1}}, your {{2}} membership at {{3}} is confirmed through {{4}}. Thank you for joining us.
+
+PAYMENT RECEIPT
+gympilot_receipt
+Name, Gym, Amount, Receipt number
+
+Hi {{1}}, {{2}} received your payment of INR {{3}}. Your receipt number is {{4}}. Thank you.
+
+RENEWAL
+gympilot_renewal
+Name, Gym, Expiry date
+
+Hi {{1}}, your membership at {{2}} is valid through {{3}}. Contact reception for renewal details.
+
+PENDING BALANCE
+gympilot_balance
+Name, Gym, Amount
+
+Hi {{1}}, our records at {{2}} show INR {{3}} outstanding on your gym account. Please contact us if already paid.
+
+TRIAL FOLLOW-UP
+gympilot_trial
+Name, Gym
+
+Hi {{1}}, you asked about a trial at {{2}}. Reply with your preferred visiting time or reply STOP to opt out.
+
+MISSED VISITS
+gympilot_inactive
+Name, Gym
+
+Hi {{1}}, we miss seeing you at {{2}}. Would you like help planning your next visit? Reply STOP to opt out.
+
+Provider setup & requirements
+- Interakt: Public API requires a Growth, Advanced or Enterprise plan (not Starter).
+  https://app.interakt.ai/settings/developer-setting
+- Meta Cloud API: Use a permanent System User access token (do NOT paste a
+  temporary 24-hour token or reminders will stop the next day).
+  https://developers.facebook.com/documentation/business-messaging/whatsapp/overview
+- Policy: https://business.whatsapp.com/policy
+
+Regional language tip
+You may submit Hinglish, Hindi or Gujarati versions of these templates under
+matching language codes (e.g. hi, gu, en). Keep the exact {{1}}..{{N}} order.
