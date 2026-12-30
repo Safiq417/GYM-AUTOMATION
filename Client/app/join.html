@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join Gym • GymPilot</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f5;color:#192720;font:16px/1.45 Inter,"Segoe UI",Arial,sans-serif;min-height:100dvh;display:grid;place-items:start center;padding:18px 14px 40px}
+.card{width:min(460px,100%);background:#fff;border:1px solid #e1e8e4;border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #102b250d}
+.top{background:#102b25;color:#fff;padding:22px 22px 20px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;color:#c3f66e;margin-bottom:8px}
+.brand svg{width:24px;fill:#c3f66e}
+h1{margin:0;font-size:23px;letter-spacing:-.5px;line-height:1.25}
+.top p{margin:5px 0 0;color:#c6d4cf;font-size:14px}
+.body{padding:20px 22px 24px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+input,select{width:100%;padding:12px 13px;border-radius:10px;border:1px solid #cfd9d3;font:inherit;font-size:16px;background:#fff;outline-color:#127b57}
+.planBox{background:#eff8f3;border:1px solid #cde9d9;border-radius:12px;padding:12px 14px;font-size:14px;color:#114a35}
+.check{display:flex;align-items:flex-start;gap:10px;font-weight:400;font-size:13.5px;color:#3d4e46;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:#127b57}
+button{width:100%;padding:13px 16px;border:0;border-radius:12px;background:#102b25;color:#fff;font:inherit;font-size:16px;font-weight:650;cursor:pointer;margin-top:4px}
+button:disabled{opacity:.6}
+.note{padding:12px 14px;border-radius:11px;font-size:14px;line-height:1.5}
+.err{background:#fee7ec;color:#9b2c43}
+.ok{background:#dcf7e8;color:#0b5d3e;text-align:center;display:grid;gap:10px;padding:24px 18px}
+.ok h2{margin:0;font-size:21px}
+.ref{display:inline-block;background:#fff;border:1px dashed #0b5d3e;padding:6px 14px;border-radius:8px;font-family:Consolas,monospace;font-size:15px;font-weight:700;margin:auto}
+.muted{font-size:12.5px;color:#66756e;text-align:center}
+</style></head>
+<body>
+<div class="card">
+  <div class="top">
+    <div class="brand"><svg viewBox="0 0 40 36"><path d="M1 21 13 2h10L6 30zM10 34 29 2h10L20 34zM26 34l10-17 4 9-5 8z"/></svg>GymPilot</div>
+    <h1 id="gym">Loading gym...</h1>
+    <p>Fill your details below. Confirm payment at reception to activate.</p>
+  </div>
+  <div class="body" id="app"><div class="note" style="background:#f3f6f4">Checking join link...</div></div>
+</div>
+<script>
+'use strict';
+const app=document.querySelector('#app'),gymEl=document.querySelector('#gym');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code=(new URLSearchParams(location.search).get('code')||'').trim().toUpperCase();
+const today=new Date(Date.now()+19800000).toISOString().slice(0,10);
+const maxStart=new Date(Date.now()+19800000+365*86400000).toISOString().slice(0,10);
+const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+const term=p=>p.months?p.months+(p.months===1?' month':' months'):p.days+(p.days===1?' day':' days');
+async function post(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(d.error||'Could not submit request.');
+  return d;
+}
+async function load(){
+  if(!code){gymEl.textContent='Invalid QR link';app.innerHTML='<div class="note err">Please scan the latest QR code at the reception desk.</div>';return;}
+  try{
+    const info=await post('/api/join-info',{code});
+    gymEl.textContent=info.gym;
+    const plans=info.plans||[];
+    if(!plans.length){app.innerHTML='<div class="note err">No active membership plans are available yet. Please ask reception.</div>';return;}
+    app.innerHTML=`<form id="f" class="body" style="padding:0">
+      <div id="err"></div>
+      <label>Full name<input name="name" required maxlength="60" pattern=".*\\S.*" placeholder="e.g. Rahul Patel" autocomplete="name"></label>
+      <label>Mobile number (+91)<input name="phone" required type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit WhatsApp number" autocomplete="tel"></label>
+      <label>Membership plan<select name="plan">${plans.map(p=>`<option value="${esc(p.name)}">${esc(p.name)} — ${term(p)} (${money(p.fee)})</option>`).join('')}</select></label>
+      <div class="planBox" id="pinfo"></div>
+      <label>Preferred start date<input name="start" type="date" required value="${today}" min="${today}" max="${maxStart}"></label>
+      <label>How will you pay at reception?<select name="mode"><option>UPI</option><option>Cash</option><option>Card</option><option>Bank transfer</option></select></label>
+      <label class="check"><input type="checkbox" name="opt"><span>Send me membership &amp; payment updates on WhatsApp</span></label>
+      <label class="check"><input type="checkbox" name="promos"><span>Send me renewal &amp; return-visit reminders (optional)</span></label>
+      <button type="submit" id="btn">Submit Registration</button>
+      <div class="muted">Your request goes directly to reception. Payment is verified at the desk before activation.</div>
+    </form>`;
+    const f=document.querySelector('#f'),e=f.elements,pinfo=document.querySelector('#pinfo'),err=document.querySelector('#err'),btn=document.querySelector('#btn');
+    const showPlan=()=>{const p=plans.find(x=>x.name===e.plan.value);pinfo.innerHTML=p?`<b>${esc(p.name)}</b> · ${term(p)} · Fee payable at desk: <b>${money(p.fee)}</b>`:''};
+    e.plan.onchange=showPlan;showPlan();
+    e.opt.onchange=()=>{if(!e.opt.checked)e.promos.checked=false};
+    e.promos.onchange=()=>{if(e.promos.checked)e.opt.checked=true};
+    f.onsubmit=async ev=>{
+      ev.preventDefault();err.innerHTML='';btn.disabled=true;btn.textContent='Submitting...';
+      try{
+        const res=await post('/api/join',{code,name:e.name.value.trim(),phone:e.phone.value.trim(),plan:e.plan.value,start:e.start.value,mode:e.mode.value,opt:e.opt.checked,promos:e.promos.checked});
+        app.innerHTML=`<div class="note ok"><h2>Request Submitted!</h2><div>Show this code at the reception desk to complete payment and activate your membership.</div><div class="ref">${esc(res.ref)}</div></div><div class="muted">Thank you for choosing ${esc(info.gym)}!</div>`;
+      }catch(ex){err.innerHTML=`<div class="note err">${esc(ex.message)}</div>`;btn.disabled=false;btn.textContent='Submit Registration'}
+    };
+  }catch(ex){gymEl.textContent='GymPilot Join';app.innerHTML=`<div class="note err">${esc(ex.message)}</div>`}
+}
+load();
+</script></body></html>
