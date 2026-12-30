@@ -105,6 +105,7 @@ function create({store,transport=fetch,clock=Date.now,writer,allowRemoteSetup=fa
  function commit(next){store.write(next);state=next}
  function session(k){
   localFiles.login(state.raw,k);
+  if(!state.publicPlans||!state.publicPlans.length){try{const parsed=unpack(state.raw,k);const cp=cleanPlans(parsed.plans);if(cp.length)commit({...state,publicPlans:cp})}catch{}}
   for(const [id,exp] of sessions)if(exp<=clock())sessions.delete(id);const token=secret();sessions.set(token,clock()+1800000);return {token,raw:state.raw,rev:state.rev,files:localFiles.status(),waStatus:waStatus()}
  }
  function validate(token,touch=true){
