@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: gympilot-pro
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node Client/app/server.cjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: GYMPILOT_HOST
+        value: 0.0.0.0
+      - key: GYMPILOT_ALLOW_REMOTE_SETUP
+        value: "1"
+      - key: GYMPILOT_HOME
+        value: /tmp/gympilot-data
