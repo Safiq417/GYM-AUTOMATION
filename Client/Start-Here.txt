@@ -1,0 +1,117 @@
+GYMPILOT PRO    |    Gym owner quick guide
+Local Excel edition   /   India   /   Windows
+
+START
+1. Extract the complete ZIP. Open Client, then double-click Start-GymPilot.cmd.
+   Use Node.js 24 or newer. No npm install. If prompted, get Node.js LTS
+   from https://nodejs.org/en/download and start the launcher again.
+2. Use Chrome or Edge. If a window does not open, visit http://127.0.0.1:4387
+   on the same computer. Keep the server window running. Do not open desk.html
+   directly for live records. File mode only runs a demo with sample contacts.
+3. Choose Set up my gym. Use a unique password of 10 to 60 characters.
+   Keep the password safe. There is no recovery. Only the owner should have
+   access to the computer or its account. Demo data stays separate.
+4. Already using GymPilot? On the old app, download a backup from Settings.
+   On the fresh server, choose Settings > Restore backup in the demo.
+   Use your backup password. Old plans keep their original day count.
+   Only restore a backup you created. Restore replaces records, disconnects
+   WhatsApp and clears its history. Review possible duplicates before enabling.
+
+UPGRADING FROM GYMPILOT PRO
+Save a JSON backup and stop the previous app before starting the new one.
+Use the same Windows account. It reuses the existing local database.
+Do not restore into a working installation unless you want to replace it.
+
+EXCEL AND EXPENSES
+Use Expenses > Add expense. Enter the actual payment date, amount, category,
+method and description. Use Edit for corrections. Monthly cash profit is
+fees received minus expenses recorded. This does not calculate tax or accruals.
+Open-Reports.cmd shows the Excel report. Members, Membership, Attendance,
+Payments, Expenses, Leads and Revenue are updated after each live data save.
+Previously unrecorded term details stay blank. New renewals keep term history.
+The report is generated when the gym is unlocked and after changes. If it
+is open in Excel, close it and allow 15 seconds for another write attempt.
+Check Settings for pending updates, paths, Sync now and Download Excel.
+Edits to the spreadsheet are overwritten. Use GymPilot to change records.
+The .xlsx report includes private contact details and fees. It has no password.
+Keep the Windows account and reports folder private. Do not sync to public drives.
+
+PLANS
+Open Settings > Membership plans. Click Add plan or select an existing plan.
+Set name, duration, Months or Days, and the price in whole rupees.
+Examples
+  Starter    1 month    Rs 1,500
+  Strength   3 months   Rs 3,900
+  Student   45 days     Rs 2,100
+Use Hide on unused plans. Keep one active plan. A plan edit only affects
+new terms. Sign-ups automatically get the plan price and calculated expiry.
+A plan starting 10 January for 3 months is valid through 9 April. A plan
+starting 31 January for one month is valid through the last day of February.
+Early renewal starts after the current term. Expired plans restart today.
+
+FRONT DESK
+Choose Leads for enquiries, then Convert. Use Add member for a direct signup.
+Enter the actual money received, including 0 if unpaid. Paid now defaults to
+the full fee. Payments > Dues > Collect records later instalments. Print a
+receipt from payment history. This is a manual ledger without bank verification.
+Choose Check in by name or phone. One entry per day. Renew expired plans.
+Use Follow-ups > Automation rules to set renewal days and inactivity days.
+The Hinglish / English setting affects manual drafts only.
+
+WHATSAPP
+The gym needs a connected business sender, API access and approval of the
+selected templates. See Templates.txt. The app does not create provider
+accounts or request template approvals. Check charges with your provider.
+1. In your live gym, open WhatsApp in the left menu.
+2. Interakt users can enter just the API key if approved templates match
+   the defaults. Find it in Developer Settings in the Interakt dashboard.
+   Never paste the Basic prefix. For direct Meta, choose Meta and enter an
+   access token and numeric Phone Number ID, not the mobile number.
+3. Set the exact template language code and names. Tick only approved types.
+   The default is English (en). Match the body field order in Templates.txt.
+4. Save paused. Use Test on my number with your own agreed test number.
+   Test messages use sample values, go to a real number and may be billed.
+   Look in WhatsApp and the provider console to confirm actual delivery.
+5. Save & enable only after reviewing the queue, permissions and fees.
+   Check Refresh for recent requests. A provider acceptance is not a delivery
+   receipt. A rejected or unconfirmed automated request pauses all automation.
+   Check provider history first. Correct settings and re-enable. Rejected
+   requests can be requeued if still due. Unconfirmed requests are not retried
+   automatically. Disconnect removes the saved API credential.
+6. Add or edit each eligible contact and record WhatsApp consent. Leave
+   unchecked for anyone who has not agreed. Trials and return visits need
+   both checkboxes and are initially disabled. Check WhatsApp replies for
+   opt-outs and immediately clear permissions in the contact. The system does
+   not read incoming messages. If needed, pause all sends during a review.
+   Keep evidence of permission and never upload private keys in chat.
+
+SCHEDULE
+Immediate messages normally start on the next five-second cycle. They cover
+new sign-ups and payments after enabling, within the next 72 hours.
+Scheduled reminders run daily from your chosen time until 8 pm IST.
+Renewal runs once per expiry in the selected window, through the expiry date.
+Balance starts the day after dues, then once per seven-day period if unpaid.
+Trial follows the enquiry date set for follow-up. Inactive runs once per
+last visit while the plan is valid. Done today suppresses a pending reminder
+for today. Automated sends are logged separately from manual actions.
+Use Pause all before manual outreach to avoid contacting people twice.
+Your computer must be awake, online and running the server to send. The
+browser tab can close. Start the app again after a reboot. It checks for eligible
+pending reminders automatically. Expired renewal notices are skipped.
+If no connection was established, the app retries after a minute. A request
+with an uncertain outcome is held for manual review. API charges may apply.
+
+DATA
+Open-Backups.cmd shows the encrypted JSON backups. The app writes a daily
+file on startup, while running at the start of each day in India, and after
+record changes. Each day keeps its latest state. No automatic deletion.
+A separate safety copy is taken before restoring over an existing gym.
+No backup can be made while the computer is off. Copy backups to a second
+protected device regularly. A lost or damaged laptop can lose local copies.
+Keep a copy outside the computer. It excludes provider keys and send history.
+The server stores its database and a separate local encryption key under
+%USERPROFILE%\.gympilot-pro. Protect the Windows account and both files.
+Never include this folder when distributing the app. A person with access
+to the key and database can access the scheduler data. CSV reports are
+unencrypted. Use one editing tab. The screen locks after 15 idle minutes.
+Test with dummy data before using the app at a real reception desk.
