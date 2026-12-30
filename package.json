@@ -1,0 +1,13 @@
+{
+  "name": "gympilot-local-excel",
+  "private": true,
+  "version": "1.1.0",
+  "description": "GymPilot Pro - Gym management, billing, Excel reports and WhatsApp reminders",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node Client/app/server.cjs",
+    "test": "node Tests/Verify.cjs && node Tests/Local.cjs"
+  }
+}
