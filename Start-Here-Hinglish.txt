@@ -1,0 +1,52 @@
+GymPilot Local   /   Gym owner ke liye
+
+1. ZIP ko Extract All karo. Client folder me Start-GymPilot.cmd double click karo.
+   Windows 10/11 aur Node.js 24 ya newer chahiye. Agar Node installed nahi hai
+   toh https://nodejs.org/en/download se LTS install karo. Koi npm install nahi.
+   Agar browser khud na khule, same computer me http://127.0.0.1:4387 kholo.
+
+2. "Set up my gym" me apna gym name, owner name aur password dalo.
+   Password yaad rakhna. Forgot-password reset ka option nahi hai (par unlock
+   ke baad Settings > Change password se badal sakte ho). Demo me actual data
+   mat dalo.
+   Reception staff ke liye sidebar me "Reception mode" button hai — isme
+   Expenses, Profit, Backup aur WhatsApp API key hidden rehte hain. Owner
+   view wapas kholne ke liye owner password chahiye. Laptop chhodte waqt
+   "Lock workspace" use karo.
+   Purana GymPilot Pro use karte ho toh backup pehle download karo aur purana
+   server band karo. Wahi Windows user account se naya version start karo.
+   Same folder me pehle ka SQLite data milega. Sirf purana offline HTML use
+   kiya hai toh uska JSON backup naye app me Settings > Restore backup se lao.
+
+3. Settings me plans ka rate, months/days, address, GSTIN aur UPI ID set karo
+   (receipt par dikhta hai). Expenses me actual kharche add karo. Galat
+   payment entry ho toh Receipt > Void payment se reason ke saath cancel kar
+   sakte ho. Member profile me Freeze/Unfreeze, Archive aur Undo check-in bhi
+   hain. Revenue me sirf valid received payments minus expenses ka hisaab hai.
+   Pending fees ko income me nahi joda hai.
+
+4. Client > Open-Reports.cmd se Excel folder kholo. GymPilot.xlsx ki 7 sheets
+   har live entry par update hoti hain. Sample demo me autosave nahi hota.
+   Excel ke andar direct edit mat karo. GymPilot me edit karo. Agar Excel
+   file open hai toh close karo. App 15 seconds me phir try karega.
+   Settings me Sync now aur Download Excel bhi hain. Excel me contact aur fees
+   bina password ke padh sakte hain. Is file ko private rakho.
+
+5. Client > Open-Backups.cmd se password-protected daily backup milega.
+   Ek date ki latest copy update hoti hai. Backup app chalte waqt banta hai.
+   Isko regular dusre protected device par copy karo. Restore ke liye JSON aur
+   original password dono chahiye. Excel se restore nahi hota.
+
+6. WhatsApp ke liye approved templates, business sender, API, consent aur
+   internet chahiye. Client > Templates.txt aur Client > Start-Here.txt dekho.
+   Browser close kar sakte ho. Server ki window running rakho. Laptop restart
+   ke baad Start-GymPilot.cmd fir se kholo. Server eligible pending messages
+   check karega. Har purana message resend nahi hoga.
+
+7. Windows login pe automatic start chahiye toh Start-GymPilot.cmd ka shortcut
+   banao. Win + R me shell:startup kholo aur sirf shortcut wahan rakho.
+   Automatic startup optional hai. Is ZIP ne aapki Windows settings nahi badli.
+   Shortcut hataoge toh automatic startup band ho jayega.
+
+Client ko sirf Client folder aur ye guide do. Apna data folder, API key,
+Excel report ya real members ka backup kisi demo me share mat karo.
