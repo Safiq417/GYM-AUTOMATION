@@ -1,0 +1,12 @@
+*.zip
+*.vcf
+*.sqlite
+*.sqlite-*
+local.key
+.gympilot-pro/
+Reports/
+Backups/
+Fixture.xlsx
+node_modules/
+.env
+.env.*
