@@ -34,7 +34,38 @@ dialog{margin:auto;width:min(520px,94vw);border:0;border-radius:18px;padding:0;c
 @media(max-height:650px){aside{padding-block:10px 6px}.logo{padding-bottom:8px;font-size:22px}aside button{padding-block:7px}.club{padding-top:6px;margin-top:3px}aside .label{margin-block:4px}aside .label[style]{margin-top:6px!important}.bar{min-height:62px;padding-block:8px}main{padding-block:19px}.head{margin-bottom:15px}.stat{padding-block:13px}.middle{margin:15px 0}.modalhead{padding-block:9px}.modal{padding-block:14px}.modal .stack{gap:12px}}
 .stats .stat:nth-child(2) .spark{width:22%;right:6%}.stat .value{overflow-wrap:anywhere}.stat:nth-child(2) .value{font-size:clamp(24px,2.05vw,34px)}
 @media(max-width:1150px) and (min-width:801px){.stats .stat:nth-child(2) .spark{display:none}}
-@media print{body{background:white}body>*:not(.receipt),dialog[open]{display:none!important}.receipt{display:grid;padding:40px}dialog::backdrop{display:none}}
+@media print{
+ @page{size:A4 portrait;margin:14mm}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{background:#fff;margin:0}
+ body>*:not(.receipt),dialog[open]{display:none!important}
+ .receipt{display:block;padding:0;max-width:680px;margin:0 auto;font:14px/1.5 Inter,"Segoe UI",Arial,sans-serif;color:#192720}
+ dialog::backdrop{display:none}
+}
+.inv{border:1px solid #d7e2dc;border-radius:16px;overflow:hidden;background:#fff}
+.invHead{background:#102b25;color:#fff;padding:24px 28px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.invHead h2{margin:0;font-size:24px;letter-spacing:-.5px;color:#fff}
+.invHead small{color:#c9dbd4;font-size:12.5px;margin-top:4px;display:block;line-height:1.45}
+.invTag{background:#c3f66e;color:#102b25;font-weight:750;font-size:12px;letter-spacing:.8px;padding:6px 12px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.invTag.void{background:#fee7ec;color:#a2243c}
+.invBody{padding:24px 28px;display:grid;gap:20px}
+.invMeta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:#f4f8f6;border:1px solid #e1ebe6;border-radius:12px;padding:14px 16px}
+.invMeta small,.invTo small{color:#5e7068;font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;font-weight:650;margin-bottom:3px}
+.invMeta b{font-size:14.5px}
+.invTo{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:14px;border-bottom:1px solid #e5ece8}
+.invTo h3{margin:2px 0;font-size:18px}
+.invTbl{width:100%;border-collapse:collapse;font-size:14px}
+.invTbl th{background:#edf4f0;color:#174234;font-size:12px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:10px 14px;text-align:left;border:0}
+.invTbl th:last-child,.invTbl td:last-child{text-align:right}
+.invTbl td{padding:14px;border-bottom:1px solid #e6ede9;font-weight:500}
+.invTot{margin-left:auto;width:min(280px,100%);display:grid;gap:8px}
+.invTot div{display:flex;justify-content:space-between;font-size:14px}
+.invTot .grand{background:#102b25;color:#fff;padding:11px 14px;border-radius:10px;font-size:16px;font-weight:700}
+.invUpi{background:#fff8ec;border:1px solid #f2d5a4;color:#7a4408;border-radius:10px;padding:11px 14px;font-size:13px}
+.invFoot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-top:18px;border-top:1px dashed #cdd9d3;font-size:12px;color:#5e7068}
+.invSign{text-align:right;min-width:160px}
+.invSign::before{content:"";display:block;border-top:1px solid #8ea198;margin-bottom:6px}
+.invVoid{background:#fee7ec;color:#9e233a;border:1px solid #f7c6d0;padding:11px 14px;border-radius:10px;font-weight:600;font-size:13.5px}
 .qrBox{display:grid;place-items:center;padding:16px;background:white;border:1px solid var(--edge);border-radius:14px;margin:auto}
 .qrBox svg{display:block;max-width:100%;height:auto}
 .recCode{font-family:Consolas,monospace;font-size:19px;font-weight:700;letter-spacing:1.2px;text-align:center;background:#f0f7f4;border:2px dashed var(--green);border-radius:12px;padding:14px;user-select:all}
@@ -201,7 +232,7 @@ function nav(p){return b(p,'go:'+p,p===page?'active':'',p)}
 $('.bar').innerHTML=`<div class="mobile">${icon('menu','menu','Open menu')}</div>${b('Search members...<kbd>/</kbd>','search','search','search')}<div class="group">${reception?b('Reception mode','ownerUnlock','badge sky'):live?icon('lock','lock','Lock workspace'):b('Demo mode','setup','badge orange')}<button class="icon" data-a="go:Follow-ups" aria-label="${n} follow-ups">${ic('bell')}${n?'<span class="dot"></span>':''}</button><div class="profile flex"><span class="avatar mint">${initials(reception?'Desk':db.owner)}</span><div><b>${esc(reception?'Reception Desk':db.owner)}</b><small>${reception?'Limited view':'Gym owner'}</small></div></div></div>`;
 let a=b('Add member','add','solid','plus'),c=b('Check in','checkin',page==='Overview'?'outline':'solid','enter'),exp=reception?'':b('Export CSV','csv','outline','download');
 let jn=live?b('QR Join'+(waStatus?.pendingCount?' ('+waStatus.pendingCount+')':''),'joins','outline','calendar'):'';
-let subtitle=[date(today).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),db.members.filter(m=>!m.archived).length+' members · '+db.members.filter(active).length+' active',db.visits.filter(v=>v.day===today).length+' check-ins today',reception?'Collect dues and print receipts':'Collections, receipts and outstanding balances','Track enquiries and convert trials into memberships',n+' open tasks · Updated from your records', 'Gym details, plans and data','Track spending and monthly cash profit'][pages.indexOf(page)];
+let subtitle=[date(today).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),(()=>{const t=db.members.filter(m=>!m.archived).length;return t+(t===1?' member':' members')+' · '+db.members.filter(active).length+' active'})(),db.visits.filter(v=>v.day===today).length+' check-ins today',reception?'Collect dues and print receipts':'Collections, receipts and outstanding balances','Track enquiries and convert trials into memberships',n+' open tasks · Updated from your records', 'Gym details, plans and data','Track spending and monthly cash profit'][pages.indexOf(page)];
 let controls=[jn+c+a,exp+(reception?'':b('Import CSV','importCsv','outline'))+jn+a,exp+c,exp+b('Record payment','collect','solid','plus'),b('Add lead','lead','solid','plus'),reception?'':b('Automation rules','rules','outline','Settings'),live?b('Lock workspace','lock','solid','lock'):b(read(LIVE)?'Unlock my gym':'Set up my gym','setup','solid','gym'),(live?b('Download Excel','xlsx','outline','download'):'')+b('Add expense','expense','solid','plus')][pages.indexOf(page)];
 main.innerHTML=`<div id="saveWarning">${statusWarning()}</div><div class="head"><div><h1>${page}</h1><div class="sub">${subtitle}</div></div><div class="btns">${controls}</div></div>${page==='Overview'?overview():page==='Settings'?settings():page==='Expenses'?expensesPage():listing()}`;
 if(page==='Overview')chart();else if(page==='Expenses')bindExpenses();else if(page!=='Settings')bindList();else bindSettings()}
@@ -337,9 +368,43 @@ $('#calc').innerHTML=notice(`${term(p)} · Valid through <b>${fmt(end)}</b><br>T
 f.oninput=ev=>calc(ev.target===e.plan);calc(true)}
 function collect(m){if(!m.due)return;modal('Collect balance',form(notice(esc(m.name)+' · Due '+money(m.due),'orange')+num('Amount received (₹)','amount',m.due,1,m.due)+method(),'Save payment'),v=>{let pid;change(d=>{let x=d.members.find(y=>y.id===m.id);x.due-=+v.amount;if(!x.due)delete x.dueFrom;pid=addPay(d,x,+v.amount,v.mode,'Balance payment')},'Payment saved',()=>receipt(pid))})}
 function receipt(i){let p=db.payments.find(x=>x.id===i),m=uid(p.mid);
-let meta=[db.address,db.phone?'Ph: '+db.phone:'',db.gstin?'GSTIN: '+db.gstin:''].filter(Boolean).map(esc).join(' · ');
-let html=`<div class="between"><div><h2>${esc(db.gym)}</h2>${meta?'<small>'+meta+'</small>':''}</div>${badge(p.voided?'VOIDED':live?'Paid':'Demo receipt',p.voided?'rose':'mint')}</div><small>Receipt #${String(p.no).padStart(5,'0')} · ${fmt(p.date)}</small><div class="line"></div><h3>${esc(m.name)}</h3><div class="between"><span>${esc(p.plan)} · ${esc(p.mode)}</span><h2>${money(p.amount)}</h2></div>${p.voided?notice('Voided: '+esc(p.voidReason||'Marked void'),'rose'):''}<div>Membership valid through ${fmt(p.end)}${p.balance!=null?'<br>Balance at payment '+money(p.balance):''}${!p.voided&&db.upi&&p.balance>0?'<br>Pay balance via UPI: <b>'+esc(db.upi)+'</b>':''}</div><small>Payment acknowledgement only</small>`;
-modal('Payment receipt',html+`<div class="btns end">${!reception&&!p.voided?b('Void payment','voidPay:'+p.id,'danger sm'):''}${b('Member details','profile:'+m.id)}${p.voided?'':b('Print / Save PDF','print','solid')}</div>`);$('.receipt').innerHTML=html}
+let rno='#'+String(p.no).padStart(5,'0');
+let gymMeta=[db.address,db.phone?'Ph: '+db.phone:'',db.gstin?'GSTIN: '+db.gstin:''].filter(Boolean).map(esc).join(' · ');
+let statusLabel=p.voided?'VOIDED':live?'PAID':'DEMO RECEIPT';
+let bal=p.balance!=null?p.balance:m.due;
+let modalHtml=`<div class="between"><div><h2>${esc(db.gym)}</h2>${gymMeta?'<small>'+gymMeta+'</small>':''}</div>${badge(statusLabel,p.voided?'rose':'mint')}</div><small>Receipt ${rno} · ${fmt(p.date)}</small><div class="line"></div><h3>${esc(m.name)}</h3><div class="between"><span>${esc(p.plan)} · ${esc(p.mode)}</span><h2>${money(p.amount)}</h2></div>${p.voided?notice('Voided: '+esc(p.voidReason||'Marked void'),'rose'):''}<div>Membership valid through ${fmt(p.end)}${p.balance!=null?'<br>Balance at payment '+money(p.balance):''}${!p.voided&&db.upi&&p.balance>0?'<br>Pay balance via UPI: <b>'+esc(db.upi)+'</b>':''}</div><small>Payment acknowledgement only</small>`;
+let printHtml=`<div class="inv">
+ <div class="invHead">
+  <div><h2>${esc(db.gym)}</h2>${gymMeta?'<small>'+gymMeta+'</small>':''}<small>Official Membership Payment Receipt</small></div>
+  <span class="invTag${p.voided?' void':''}">${statusLabel}</span>
+ </div>
+ <div class="invBody">
+  <div class="invMeta">
+   <div><small>Receipt No.</small><b>${rno}</b></div>
+   <div><small>Payment Date</small><b>${fmt(p.date)}</b></div>
+   <div><small>Payment Method</small><b>${esc(p.mode)}</b></div>
+  </div>
+  <div class="invTo">
+   <div><small>Received From</small><h3>${esc(m.name)}</h3><div>+91 ${esc(m.phone)}</div></div>
+   <div style="text-align:right"><small>Valid Through</small><b>${fmt(p.end)}</b></div>
+  </div>
+  ${p.voided?`<div class="invVoid">This receipt has been voided · Reason: ${esc(p.voidReason||'Marked void')}</div>`:''}
+  <table class="invTbl">
+   <thead><tr><th>Description</th><th>Validity</th><th>Amount</th></tr></thead>
+   <tbody><tr><td><b>${esc(p.plan)}</b></td><td>Through ${fmt(p.end)}</td><td><b>${money(p.amount)}</b></td></tr></tbody>
+  </table>
+  <div class="invTot">
+   <div class="grand"><span>${p.voided?'Original Amount':'Amount Paid'}</span><span>${money(p.amount)}</span></div>
+   <div><span>Balance Remaining</span><b>${money(bal)}</b></div>
+  </div>
+  ${!p.voided&&db.upi&&bal>0?`<div class="invUpi"><b>Pay pending balance via UPI:</b> ${esc(db.upi)}</div>`:''}
+  <div class="invFoot">
+   <div><div>Thank you for training with <b>${esc(db.gym)}</b>!</div><div>Computer-generated payment receipt · Acknowledgement only</div></div>
+   <div class="invSign">Authorized Signatory</div>
+  </div>
+ </div>
+</div>`;
+modal('Payment receipt',modalHtml+`<div class="btns end">${!reception&&!p.voided?b('Void payment','voidPay:'+p.id,'danger sm'):''}${b('Member details','profile:'+m.id)}${p.voided?'':b('Print / Save PDF','print','solid')}</div>`);$('.receipt').innerHTML=printHtml}
 function contact(m,isLead){
 if(isLead&&m?.stage==='Joined')return profile(uid(m.mid));
 modal(isLead?(m?'Edit lead':'Add lead'):'Edit member',form(person(m)+consent(m)+(isLead?sel('Lead source','source',['Walk-in','Instagram','Facebook','Google','Referral','Other'],m?.source)+sel('Stage','stage',['New','Trial','Interested','Closed'],m?.stage)+field('Follow-up date','next',m?.next||today,'date'):''),'Save changes')+(isLead&&m?'<div class="btns" style="margin-top:8px">'+b('Delete lead','delLead:'+m.id,'danger sm')+'</div>':''),v=>{
