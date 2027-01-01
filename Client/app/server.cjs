@@ -89,7 +89,7 @@ function checkData(body){
   requireOk(m.opt===true&&!m.sample&&typeof m.name==='string'&&typeof m.id==='string'&&/^[6-9]\d{9}$/.test(m.phone),'Invalid opted-in contact');
  }
 }
-function create({store,transport=fetch,clock=Date.now,writer,allowRemoteSetup=false,port=4387,external='',lanEnabled=false}){
+function create({store,transport=fetch,clock=Date.now,writer,allowRemoteSetup=false,port=4387,external='',lanEnabled=false,noDemo=false}){
  const localFiles=files(store.dir,clock,writer);
  let retryAfter=0,state=store.read(),sessions=new Map(),attempts=[],joinAttempts=[],sending=false,lastTest=0,blocked=false;
  if(state){localFiles.protect(state.raw);let stopped=false;for(let entry of Object.values(state.history))if(entry.status==='Sending'){stopped=true;state.config.enabled=false;entry.status='Unconfirmed';entry.reason='Previous process stopped. Check provider log.'}if(stopped)state.pausedReason='Previous process stopped during a send. Check provider history before re-enabling.'}
@@ -149,7 +149,7 @@ function create({store,transport=fetch,clock=Date.now,writer,allowRemoteSetup=fa
  }
  async function handle(route,b={},token='',local=true){
   const now=clock();
-  if(route==='info')return {exists:!!state,rules,config:defaults(),local,hasRecovery:!!(state&&state.recovery)};
+  if(route==='info')return {exists:!!state,rules,config:defaults(),local,hasRecovery:!!(state&&state.recovery),noDemo:!!noDemo};
   if(route==='join-info'){
    requireOk(state,'Gym is not set up yet.',404);
    requireOk(state.joinCode&&safeEqStr(normCode(b.code),state.joinCode),'Invalid or expired join QR code.',403);
@@ -338,8 +338,9 @@ if(require.main===module){
  const dir=process.env.GYMPILOT_HOME||path.join(os.homedir(),'.gympilot-pro');
  const ext=process.env.GYMPILOT_ORIGIN||process.env.RENDER_EXTERNAL_URL||'';
  const allowRemoteSetup=process.env.GYMPILOT_ALLOW_REMOTE_SETUP==='1';
+ const noDemo=process.env.GYMPILOT_NO_DEMO==='1';
  if(ext&&(!ext.startsWith('https://')||new URL(ext).origin!==ext))throw Error('Set an HTTPS origin without trailing slash.');
- let app=create({store:disk(dir),allowRemoteSetup,port,external:ext,lanEnabled}),srv=server(app,port,ext);
+ let app=create({store:disk(dir),allowRemoteSetup,port,external:ext,lanEnabled,noDemo}),srv=server(app,port,ext);
  srv.on('error',e=>{console.error(e.code==='EADDRINUSE'?'Port in use. Check for another GymPilot window.':'Could not start the gym server.');process.exitCode=1});
  srv.listen(port,host,()=>{
   const url=ext||'http://127.0.0.1:'+port;
